@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import LanguageSwitcher from "./components/LanguageSwitcher";
+import { FavoritesProvider } from "./context/FavoritesContext";
 
 import Button from "./components/ui/Button";
 import Card from "./components/ui/Card";
@@ -13,9 +14,10 @@ import ServiceStatusPage from "./pages/ServiceStatusPage";
 import StationsPage from "./pages/StationsPage";
 import StationDetailPage from "./pages/StationDetailPage";
 import JourneysPage from "./pages/JourneysPage";
+import FavoritesPage from "./pages/FavoritesPage";
 
 // Available navigation icons
-type NavigationIconName = "map" | "station" | "journey" | "status";
+type NavigationIconName = "map" | "station" | "journey" | "status" | "favorite";
 
 // Global navigation configuration
 const NAV_ITEMS: {
@@ -44,6 +46,11 @@ const NAV_ITEMS: {
     to: "/status",
     labelKey: "nav.serviceStatus",
     icon: "status",
+  },
+  {
+    to: "/favorites",
+    labelKey: "nav.favorites",
+    icon: "favorite",
   },
 ];
 
@@ -92,6 +99,9 @@ function NavigationIcon({ name }: { name: NavigationIconName }) {
       )}
 
       {name === "status" && <path d="M3 12h4l3-8 4 16 3-8h4" />}
+      {name === "favorite" && (
+  <path d="m12 2 3.1 6.3 7 .9-5.1 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5.1-4.9 7-.9Z" />
+)}
     </svg>
   );
 }
@@ -546,75 +556,80 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-app-background text-app-text">
-      {/* Skip Navigation for Keyboard Users */}
-      <a
-        href="#main-content"
-        className="sr-only z-[2000] rounded-lg bg-nyu px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:outline-none focus:ring-2 focus:ring-nyu"
-      >
-        Skip to main content
-      </a>
+    <FavoritesProvider demoMode={import.meta.env.DEV && signedIn === true}>
+      <div className="min-h-screen bg-app-background text-app-text">
+        {/* Skip Navigation for Keyboard Users */}
+        <a
+          href="#main-content"
+          className="sr-only z-[2000] rounded-lg bg-nyu px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:outline-none focus:ring-2 focus:ring-nyu"
+        >
+          Skip to main content
+        </a>
 
-      {/* Global Header */}
-      <header className="border-b border-app-border bg-app-surface shadow-sm">
-        <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-6">
-          {/* Application Brand and Account Controls */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <AppBrand />
+        {/* Global Header */}
+        <header className="border-b border-app-border bg-app-surface shadow-sm">
+          <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-6">
+            {/* Application Brand and Account Controls */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <AppBrand />
 
-            <AccountControls
-              signedIn={signedIn}
-              onSignOut={handleSignOut}
-              signingOut={signingOut}
-            />
-          </div>
-
-          {/* Global Navigation */}
-          <NavigationBar />
-
-          {/* Authentication Error */}
-          {authError && (
-            <div role="alert" className="app-error-panel mt-3 break-words">
-              {authError}
+              <AccountControls
+                signedIn={signedIn}
+                onSignOut={handleSignOut}
+                signingOut={signingOut}
+              />
             </div>
-          )}
-        </div>
-      </header>
 
-      {/* Main Application Content */}
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto w-full min-w-0 max-w-6xl p-3 focus:outline-none sm:p-6"
-      >
-        <Routes>
-          {/* Subway Map */}
-          <Route path="/" element={<MapPage />} />
+            {/* Global Navigation */}
+            <NavigationBar />
 
-          {/* Station Search */}
-          <Route path="/stations" element={<StationsPage />} />
+            {/* Authentication Error */}
+            {authError && (
+              <div role="alert" className="app-error-panel mt-3 break-words">
+                {authError}
+              </div>
+            )}
+          </div>
+        </header>
 
-          {/* Station Details and Live Arrivals */}
-          <Route path="/stations/:stationId" element={<StationDetailPage />} />
+        {/* Main Application Content */}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full min-w-0 max-w-6xl p-3 focus:outline-none sm:p-6"
+        >
+          <Routes>
+            {/* Subway Map */}
+            <Route path="/" element={<MapPage />} />
 
-          {/* Journey Planning */}
-          <Route path="/journeys" element={<JourneysPage />} />
+            {/* Station Search */}
+            <Route path="/stations" element={<StationsPage />} />
 
-          {/* Service Status and Accessibility */}
-          <Route path="/status" element={<ServiceStatusPage />} />
+            {/* Station Details and Live Arrivals */}
+            <Route path="/stations/:stationId" element={<StationDetailPage />} />
 
-          {/* Authentication */}
-          <Route
-            path="/login"
-            element={
-              <LoginPage signedIn={signedIn} onSignedIn={handleSignedIn} />
-            }
-          />
+            {/* Journey Planning */}
+            <Route path="/journeys" element={<JourneysPage />} />
 
-          {/* Invalid Routes */}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
-    </div>
+            {/* Service Status and Accessibility */}
+            <Route path="/status" element={<ServiceStatusPage />} />
+
+            {/* Personal Favorites */}
+<Route path="/favorites" element={<FavoritesPage />} />
+
+            {/* Authentication */}
+            <Route
+              path="/login"
+              element={
+                <LoginPage signedIn={signedIn} onSignedIn={handleSignedIn} />
+              }
+            />
+
+            {/* Invalid Routes */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
+      </div>
+    </FavoritesProvider>
   );
 }

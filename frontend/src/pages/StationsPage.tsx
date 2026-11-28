@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
 
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import FavoriteButton from "../components/FavoriteButton";
+import { useFavorites } from "../context/FavoritesContext";
 
 import { fetchRoutes, fetchStations } from "../services/transit";
 
@@ -14,6 +17,9 @@ import { RouteBadgeGroup } from "../components/ui/RouteBadge";
 // Station search page
 export default function StationsPage() {
   const [params, setParams] = useSearchParams();
+  const { i18n } = useTranslation();
+  const chinese = i18n.language.toLowerCase().startsWith("zh");
+  const { isFavorite, toggleFavorite, loading, error, demoMode } = useFavorites();
 
   // Read search filters from URL parameters
   const query = params.get("query") ?? "";
@@ -76,6 +82,26 @@ export default function StationsPage() {
         title="Find a Station"
         description="Search NYC subway stations by name or line, then check upcoming trains and station details."
       />
+
+      {!demoMode && (
+        <p className="app-helper-text">
+          {chinese
+            ? "开发演示中登录后可使用收藏；正式账户收藏尚未启用。"
+            : "Sign in during development to try favorites. Account-based favorites are not enabled yet."}
+        </p>
+      )}
+      {demoMode && (
+        <p className="app-helper-text" role="status">
+          {chinese
+            ? "演示模式：收藏仅保存在此浏览器中，不与个人账户绑定。"
+            : "Demo mode: favorites are saved in this browser, not to a personal account."}
+        </p>
+      )}
+      {error && (
+        <div role="alert" className="app-error-panel">
+          {chinese ? "无法完成收藏操作。请检查登录状态后重试。" : error}
+        </div>
+      )}
 
       {/* Shared Station Search Card */}
       <Card variant="default" padding="md">
@@ -365,7 +391,7 @@ export default function StationsPage() {
           {/* Station Cards */}
           <ul className="mt-4 grid list-none gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             {stations.data.data.map((station) => (
-              <li key={station.id} className="min-w-0">
+              <li key={station.id} className="relative min-w-0">
                 {/* Entire Station Card Is Clickable */}
                 <Link
                   to={`/stations/${encodeURIComponent(
@@ -379,7 +405,7 @@ export default function StationsPage() {
                     className="flex h-full flex-col transition-colors group-hover:border-nyu motion-reduce:transition-none"
                   >
                     {/* Station Name */}
-                    <h3 className="break-words text-base font-bold text-app-text group-hover:text-nyu sm:text-lg">
+                    <h3 className="break-words pr-12 text-base font-bold text-app-text group-hover:text-nyu sm:text-lg">
                       {station.name}
                     </h3>
 
@@ -429,6 +455,20 @@ export default function StationsPage() {
                     </div>
                   </Card>
                 </Link>
+                <div className="absolute right-3 top-3 z-10">
+                  <FavoriteButton
+                    isFavorite={isFavorite("station", station.id)}
+                    onToggle={() => void toggleFavorite("station", station.id)}
+                    disabled={loading || !demoMode}
+                    label={
+                      !demoMode
+                        ? (chinese ? "请登录开发演示以使用收藏" : "Sign in to the development demo to use favorites")
+                        : isFavorite("station", station.id)
+                          ? (chinese ? "取消收藏" : "Remove from favorites")
+                          : (chinese ? "添加收藏" : "Add to favorites")
+                    }
+                  />
+                </div>
               </li>
             ))}
           </ul>
