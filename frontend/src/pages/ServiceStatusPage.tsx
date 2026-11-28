@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAlerts, fetchFacilities } from '../services/mta';
+import FavoriteRoutes from '../components/FavoriteRoutes';
 
 const formatTime = (time: number) => new Date(time).toLocaleString('en-US', { timeZone: 'America/New_York', timeZoneName: 'short' });
 
@@ -52,6 +53,8 @@ export default function ServiceStatusPage() {
         </select>
       </div>
 
+      <FavoriteRoutes />
+      
       <section aria-labelledby="notices-heading" className="space-y-3">
         <h3 id="notices-heading" className="text-xl font-bold">Service notices <span className="text-base font-normal text-slate-600">({alerts.length})</span></h3>
         {alertsQuery.data && alerts.length === 0 && <p className="rounded-xl bg-white p-5">No current or upcoming notices match this line in the retrieved feed. This does not confirm normal service.</p>}

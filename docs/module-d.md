@@ -440,3 +440,126 @@ and are deferred to the responsible module.
 
 Actual Firebase connectivity, persistence, and account
 isolation testing remain pending.
+
+
+
+## Favorites Functionality (收藏功能)
+
+### Implementation Status
+
+The Favorites frontend implementation has been completed
+and manually tested in development demo mode.
+
+### Implemented Features
+
+- Reusable favorite star button.
+- Add and remove favorite subway stations.
+- Add and remove favorite subway routes.
+- Dedicated My Favorites page.
+- Favorite station and route counters.
+- Shared favorites state across pages.
+- Navigation integration.
+- English and Chinese language support.
+- Favorites persistence after page refresh.
+- Demo favorites persistence after signing out and signing in again.
+- Signed-out access restrictions.
+- Favorites API client for future Firebase integration.
+
+### Frontend Files
+
+New files:
+
+- `frontend/src/api/favorites.ts`
+- `frontend/src/components/FavoriteButton.tsx`
+- `frontend/src/components/FavoriteRoutes.tsx`
+- `frontend/src/context/FavoritesContext.tsx`
+- `frontend/src/pages/FavoritesPage.tsx`
+
+Updated files:
+
+- `frontend/src/App.tsx`
+- `frontend/src/pages/StationsPage.tsx`
+- `frontend/src/pages/ServiceStatusPage.tsx`
+
+### Backend API Integration
+
+The frontend API client supports the existing endpoints:
+
+- GET `/api/me/favorites`
+- POST `/api/me/favorites`
+- DELETE `/api/me/favorites/{favoriteId}`
+
+Supported favorite types:
+
+- `station`
+- `route`
+
+Favorite identifiers follow the backend format:
+
+`{type}_{targetId}`
+
+Firebase ID tokens are required for live protected API requests.
+
+### Temporary Demo Storage
+
+Until Firebase authentication is fully integrated,
+favorites are stored in browser localStorage using:
+
+`nyc-transit-demo-favorites`
+
+Demo storage is enabled for signed-in users in development
+mode. It is separate from real Firestore storage and is
+not isolated by user account.
+
+### Testing Results
+
+Passed:
+
+- Frontend production build.
+- TypeScript compilation.
+- Targeted ESLint checks for all eight Favorites-related
+  TypeScript files.
+- Favorites navigation and page rendering.
+- Sign-in integration.
+- Signed-out access restriction on Favorites page.
+- Adding and removing favorite stations.
+- Adding and removing favorite subway routes.
+- Displaying saved favorites and accurate counters.
+- Removing favorites from the personal Favorites page.
+- Synchronization across pages.
+- Persistence after refreshing.
+- Demo persistence after signing out and signing in again.
+- English and Chinese language switching.
+
+### Known Issues and Limitations
+
+- Live Firebase authentication remains pending.
+- Real Firestore persistence has not been verified.
+- Account-specific favorites and account isolation have
+  not been verified.
+- The authenticated Firebase UI still needs to be enabled
+  when Firebase authentication is integrated.
+- Demo favorites are shared within the same browser.
+- The full frontend automated test command reported
+  three passes and one failure involving module resolution
+  in the existing transit service.
+- The initial full frontend ESLint check reported five
+  errors. The Favorites-related error was addressed using
+  a targeted React Fast Refresh lint exception.
+  Four other errors remain outside the Favorites files
+  checked.
+- The relevant transit service, journey page, test files,
+  and package.json are unchanged relative to local main.
+  Baseline failures have not been independently reproduced.
+- An existing AbortSignal.any() browser compatibility
+  issue prevented station loading in the original browser.
+  Manual Favorites testing succeeded in Chrome.
+
+### Future Work
+
+- Complete Firebase frontend authentication integration.
+- Supply Firebase ID tokens to the Favorites provider.
+- Enable the Favorites UI for authenticated Firebase users.
+- Verify live Firestore persistence.
+- Verify account isolation.
+- Add dedicated automated Favorites tests.
