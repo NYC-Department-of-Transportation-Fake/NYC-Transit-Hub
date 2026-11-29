@@ -816,3 +816,70 @@ feature/full-multilingual-support
   future Firestore integration.
 - Existing Firebase integration work remains independent.
 
+
+## Personal Dashboard (个人仪表盘)
+
+### Implemented Features
+
+- Personal dashboard at `/dashboard`.
+- Signed-in user access restriction.
+- Welcome message and account status.
+- Favorite subway route and station counts.
+- Favorite route badges and station arrival links.
+- Unread notification count.
+- Personalized MTA service alerts.
+- Mark individual notifications or all notifications as read.
+- Shared notification read state between dashboard and bell.
+- Quick navigation links to existing application pages.
+- English and Chinese multilingual support.
+- Loading, error, and empty states.
+- Responsive styling using existing reusable UI components.
+
+### Implementation Files
+
+- `frontend/src/pages/PersonalDashboardPage.tsx`
+- `frontend/src/hooks/useNotifications.ts`
+- `frontend/src/App.tsx`
+- `frontend/src/locales/en.json`
+- `frontend/src/locales/zh.json`
+
+### Architecture
+
+The dashboard reuses FavoritesContext, useNotifications,
+React Query, existing transit APIs, and react-i18next.
+
+Notification read state is synchronized using
+React useSyncExternalStore and persisted in localStorage.
+
+No additional backend endpoints or dependencies are required.
+
+### Verification
+
+- Frontend production build: PASS
+- Dashboard rendering: PASS
+- Favorite station integration: PASS
+- Dashboard-to-bell notification synchronization: PASS
+- Bell-to-dashboard notification synchronization: PASS
+- Browser refresh persistence: PASS
+- Chinese language support: PASS
+- Quick navigation: PASS
+- Sign-out protection: PASS
+- Sign-in recovery: PASS
+
+### Current Limitations
+
+- Demo favorites and notification read status are stored
+  in the browser rather than individual Firebase accounts.
+- Firebase account integration is being handled separately.
+- Official MTA alert content remains in its original English.
+- Service alert availability depends on the retrieved MTA feed.
+
+### Final Code Quality Checks
+
+- Frontend production build: PASS
+- Dashboard-specific ESLint check: PASS
+- Full repository ESLint: Four existing errors in
+  Card.tsx and JourneysPage.tsx, unrelated to
+  the Personal Dashboard implementation.
+- Existing unrelated files were intentionally left unchanged.
+
