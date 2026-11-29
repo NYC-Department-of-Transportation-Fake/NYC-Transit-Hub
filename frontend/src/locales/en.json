@@ -7,7 +7,8 @@
     "planTrip": "Plan a Trip",
     "favorites": "Favorites",
     "signIn": "Sign In",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "dashboard": "Dashboard"
   },
   "language": {
     "english": "English",
@@ -467,5 +468,43 @@
     "train": "{{route}} train",
     "subwayRoutes": "Subway routes",
     "additionalRoutes": "Additional routes: {{routes}}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Service alerts for your favorite subway routes.",
+    "close": "Close notifications",
+    "unreadCount_one": "{{count}} unread notification",
+    "unreadCount_other": "{{count}} unread notifications",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing...",
+    "markAllAsRead": "Mark all as read",
+    "markAsRead": "Mark as read",
+    "loading": "Loading notifications...",
+    "error": "Unable to load notifications. Please try again.",
+    "noFavorites": "Add subway routes to your favorites to receive personalized service alerts.",
+    "empty": "No service alerts for your favorite routes.",
+    "originalLanguage": "Official MTA alerts are displayed in their original English.",
+    "read": "Read",
+    "unread": "Unread",
+    "viewDetails": "View details"
+  },
+  "dashboard": {
+    "title": "Personal Dashboard",
+    "description": "Your personalized NYC subway travel overview.",
+    "welcome": "Welcome back!",
+    "welcomeDescription": "Stay connected to your favorite subway routes, stations, and service updates.",
+    "signInRequired": "Please sign in to access your personal dashboard.",
+    "demoNotice": "Demo mode: favorites and notification read status are stored in this browser, not in your personal account.",
+    "favoriteRoutes": "Favorite Routes",
+    "favoriteStations": "Favorite Stations",
+    "unreadNotifications": "Unread Notifications",
+    "favoritesError": "Unable to load your favorites.",
+    "noRoutes": "You have not saved any subway routes yet.",
+    "noStations": "You have not saved any stations yet.",
+    "manageFavorites": "Manage Favorites",
+    "browseStations": "Browse Stations",
+    "personalizedAlerts": "Personalized Service Alerts",
+    "viewAllAlerts": "View All Service Alerts",
+    "quickNavigation": "Quick Navigation"
   }
 }

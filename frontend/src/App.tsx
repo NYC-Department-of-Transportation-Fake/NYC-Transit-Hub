@@ -3,6 +3,8 @@ import { Link, NavLink, Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import LanguageSwitcher from "./components/LanguageSwitcher";
+import NotificationBell from "./components/NotificationBell";
+
 import { FavoritesProvider } from "./context/FavoritesContext";
 import { useAuth } from "./context/AuthContext";
 
@@ -14,6 +16,7 @@ import StationsPage from "./pages/StationsPage";
 import StationDetailPage from "./pages/StationDetailPage";
 import JourneysPage from "./pages/JourneysPage";
 import FavoritesPage from "./pages/FavoritesPage";
+import PersonalDashboardPage from "./pages/PersonalDashboardPage";
 
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -21,7 +24,13 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import AccountPage from "./pages/AccountPage";
 
 // Available navigation icons
-type NavigationIconName = "map" | "station" | "journey" | "status" | "favorite";
+type NavigationIconName =
+  | "map"
+  | "station"
+  | "journey"
+  | "status"
+  | "favorite"
+  | "dashboard";
 
 // Global navigation configuration
 const NAV_ITEMS: {
@@ -55,6 +64,11 @@ const NAV_ITEMS: {
     to: "/favorites",
     labelKey: "nav.favorites",
     icon: "favorite",
+  },
+  {
+    to: "/dashboard",
+    labelKey: "nav.dashboard",
+    icon: "dashboard",
   },
 ];
 
@@ -107,6 +121,15 @@ function NavigationIcon({ name }: { name: NavigationIconName }) {
 
       {name === "favorite" && (
         <path d="m12 2 3.1 6.3 7 .9-5.1 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5.1-4.9 7-.9Z" />
+      )}
+
+      {name === "dashboard" && (
+        <>
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </>
       )}
     </svg>
   );
@@ -207,7 +230,9 @@ type AccountControlsProps = {
 function AccountControls({ onSignOut, signingOut }: AccountControlsProps) {
   const { t, i18n } = useTranslation();
 
-  const { user, loading } = useAuth();
+  const { user, idToken, loading } = useAuth();
+
+  const signedIn = Boolean(user && idToken && !loading);
 
   const chinese = i18n.language.toLowerCase().startsWith("zh");
 
@@ -221,6 +246,9 @@ function AccountControls({ onSignOut, signingOut }: AccountControlsProps) {
     <div className="flex flex-wrap items-center gap-2 sm:justify-end sm:gap-3">
       {/* Language switcher */}
       <LanguageSwitcher />
+
+      {/* In-app notifications */}
+      {signedIn && <NotificationBell />}
 
       {/* Authentication loading state */}
       {loading ? (
@@ -378,7 +406,9 @@ function NotFoundPage() {
 export default function App() {
   const { t } = useTranslation();
 
-  const { user, idToken, signOut, error: firebaseError } = useAuth();
+  const { user, idToken, loading, signOut, error: firebaseError } = useAuth();
+
+  const signedIn = Boolean(user && idToken && !loading);
 
   const [signingOut, setSigningOut] = useState(false);
 
@@ -476,6 +506,20 @@ export default function App() {
 
             {/* Personal favorites */}
             <Route path="/favorites" element={<FavoritesPage />} />
+
+            {/* Personal dashboard */}
+            <Route
+              path="/dashboard"
+              element={
+                loading ? (
+                  <p role="status" className="app-helper-text">
+                    {t("auth.loading")}
+                  </p>
+                ) : (
+                  <PersonalDashboardPage signedIn={signedIn} />
+                )
+              }
+            />
 
             {/* Personal account and preferences */}
             <Route path="/account" element={<AccountPage />} />
