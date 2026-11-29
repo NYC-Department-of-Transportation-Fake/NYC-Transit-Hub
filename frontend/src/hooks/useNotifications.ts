@@ -1,34 +1,55 @@
-
 import { useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
+
 import { useFavorites } from "../context/FavoritesContext";
+import { useAuth } from "../context/AuthContext";
+import { auth } from "../config/firebase";
+
+import { getUserProfile } from "../api/user";
 import { fetchAlerts } from "../services/mta";
 
-const STORAGE_KEY = "nyc-transit-notification-read-ids";
+const STORAGE_PREFIX = "nyc-transit-notification-read-ids";
 
-// Read previously dismissed notification IDs.
-function readStoredIds(): string[] {
+const EMPTY_READ_IDS: string[] = [];
+
+const readIdsByUser = new Map<string, string[]>();
+
+const listeners = new Set<() => void>();
+
+// Generate an account-specific storage key.
+function getStorageKey(uid: string): string {
+  return `${STORAGE_PREFIX}:${uid}`;
+}
+
+// Read notification IDs for the current account.
+function readStoredIds(uid: string): string[] {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(getStorageKey(uid));
+
     const parsed = stored ? JSON.parse(stored) : [];
 
     return Array.isArray(parsed)
-      ? parsed.filter(
-          (id): id is string => typeof id === "string"
-        )
+      ? parsed.filter((id): id is string => typeof id === "string")
       : [];
   } catch {
     return [];
   }
 }
 
-// Shared notification read state.
-// Both the dashboard and notification bell subscribe
-// to the same state.
-let sharedReadIds = readStoredIds();
+// Retrieve a stable account-specific snapshot.
+function getReadIds(uid: string | null): string[] {
+  if (!uid) {
+    return EMPTY_READ_IDS;
+  }
 
-const listeners = new Set<() => void>();
+  if (!readIdsByUser.has(uid)) {
+    readIdsByUser.set(uid, readStoredIds(uid));
+  }
 
+  return readIdsByUser.get(uid) ?? EMPTY_READ_IDS;
+}
+
+// Subscribe to shared notification updates.
 function subscribe(listener: () => void) {
   listeners.add(listener);
 
@@ -37,18 +58,14 @@ function subscribe(listener: () => void) {
   };
 }
 
-function getSnapshot() {
-  return sharedReadIds;
-}
+// Update notification read state for one account.
+function updateReadIds(uid: string, ids: string[]) {
+  const uniqueIds = [...new Set(ids)];
 
-function updateReadIds(ids: string[]) {
-  sharedReadIds = [...new Set(ids)];
+  readIdsByUser.set(uid, uniqueIds);
 
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(sharedReadIds)
-    );
+    localStorage.setItem(getStorageKey(uid), JSON.stringify(uniqueIds));
   } catch {
     // Notifications remain usable if storage fails.
   }
@@ -62,49 +79,93 @@ function normalizeRoute(route: string): string {
 }
 
 export function useNotifications() {
+  const { user, idToken, loading: authLoading } = useAuth();
+
   const {
     favorites,
     loading: favoritesLoading,
     error: favoritesError,
+    canFavorite,
   } = useFavorites();
 
-  const readIds = useSyncExternalStore(
-    subscribe,
-    getSnapshot
+  const uid = user?.uid ?? null;
+
+  const authenticated = Boolean(
+    uid &&
+    idToken &&
+    canFavorite &&
+    !authLoading &&
+    auth.currentUser?.uid === uid,
+  );
+
+  // Reuse the account profile query cache.
+  const profileQuery = useQuery({
+    queryKey: ["account", "profile", uid],
+
+    queryFn: async ({ signal }) => {
+      const currentUser = auth.currentUser;
+
+      if (!currentUser || currentUser.uid !== uid) {
+        throw new Error("Authentication is required.");
+      }
+
+      const token = await currentUser.getIdToken();
+
+      if (auth.currentUser !== currentUser) {
+        throw new Error("Authentication changed.");
+      }
+
+      return getUserProfile(token, signal);
+    },
+
+    enabled: authenticated,
+    staleTime: 60000,
+    retry: 1,
+  });
+
+  const notificationsEnabled =
+    profileQuery.data?.preferences?.notificationsEnabled === true;
+
+  const readIds = useSyncExternalStore(subscribe, () =>
+    getReadIds(authenticated ? uid : null),
   );
 
   // Only subway route favorites are relevant.
   const favoriteRoutes = new Set(
-    favorites
-      .filter((favorite) => favorite.type === "route")
-      .map((favorite) =>
-        normalizeRoute(favorite.targetId)
-      )
+    authenticated
+      ? favorites
+          .filter((favorite) => favorite.type === "route")
+          .map((favorite) => normalizeRoute(favorite.targetId))
+      : [],
   );
+
+  const hasFavoriteRoutes = favoriteRoutes.size > 0;
+
+  const shouldFetchAlerts =
+    authenticated && notificationsEnabled && hasFavoriteRoutes;
 
   // Reuse the existing Service Status query cache.
   const alertsQuery = useQuery({
     queryKey: ["mta", "alerts"],
+
     queryFn: ({ signal }) => fetchAlerts(signal),
-    refetchInterval: 60000,
+
+    refetchInterval: shouldFetchAlerts ? 60000 : false,
+
     staleTime: 30000,
-    enabled: favoriteRoutes.size > 0,
+    enabled: shouldFetchAlerts,
   });
 
   // Keep only alerts affecting favorite routes.
-  const matchingAlerts = (
-    alertsQuery.data?.alerts ?? []
-  ).filter((alert) =>
-    alert.routes.some((route) =>
-      favoriteRoutes.has(normalizeRoute(route))
-    )
-  );
+  const matchingAlerts = shouldFetchAlerts
+    ? (alertsQuery.data?.alerts ?? []).filter((alert) =>
+        alert.routes.some((route) => favoriteRoutes.has(normalizeRoute(route))),
+      )
+    : [];
 
   // Avoid duplicate notifications.
   const uniqueAlerts = [
-    ...new Map(
-      matchingAlerts.map((alert) => [alert.id, alert])
-    ).values(),
+    ...new Map(matchingAlerts.map((alert) => [alert.id, alert])).values(),
   ];
 
   const notifications = uniqueAlerts.map((alert) => ({
@@ -113,26 +174,47 @@ export function useNotifications() {
   }));
 
   const unreadCount = notifications.filter(
-    (notification) => !notification.isRead
+    (notification) => !notification.isRead,
   ).length;
 
+  // Mark one notification as read.
   function markAsRead(id: string) {
-    if (!sharedReadIds.includes(id)) {
-      updateReadIds([...sharedReadIds, id]);
+    if (
+      !uid ||
+      !authenticated ||
+      !notificationsEnabled ||
+      auth.currentUser?.uid !== uid
+    ) {
+      return;
+    }
+
+    const currentReadIds = getReadIds(uid);
+
+    if (!currentReadIds.includes(id)) {
+      updateReadIds(uid, [...currentReadIds, id]);
     }
   }
 
+  // Mark all current notifications as read.
   function markAllAsRead() {
-    updateReadIds([
-      ...sharedReadIds,
-      ...notifications.map(
-        (notification) => notification.id
-      ),
+    if (
+      !uid ||
+      !authenticated ||
+      !notificationsEnabled ||
+      auth.currentUser?.uid !== uid
+    ) {
+      return;
+    }
+
+    updateReadIds(uid, [
+      ...getReadIds(uid),
+      ...notifications.map((notification) => notification.id),
     ]);
   }
 
+  // Refresh alerts when notifications are enabled.
   function refresh() {
-    if (favoriteRoutes.size > 0) {
+    if (shouldFetchAlerts && auth.currentUser?.uid === uid) {
       void alertsQuery.refetch();
     }
   }
@@ -140,16 +222,22 @@ export function useNotifications() {
   return {
     notifications,
     unreadCount,
-    hasFavoriteRoutes: favoriteRoutes.size > 0,
+    notificationsEnabled,
+    hasFavoriteRoutes,
+
     loading:
+      authLoading ||
       favoritesLoading ||
-      (favoriteRoutes.size > 0 &&
-        alertsQuery.isPending),
+      (authenticated && profileQuery.isPending) ||
+      (shouldFetchAlerts && alertsQuery.isPending),
+
     error:
       Boolean(favoritesError) ||
-      (favoriteRoutes.size > 0 &&
-        alertsQuery.isError),
-    refreshing: alertsQuery.isFetching,
+      (authenticated && profileQuery.isError) ||
+      (shouldFetchAlerts && alertsQuery.isError),
+
+    refreshing: shouldFetchAlerts && alertsQuery.isFetching,
+
     markAsRead,
     markAllAsRead,
     refresh,

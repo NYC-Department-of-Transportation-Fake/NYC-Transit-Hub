@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
@@ -8,21 +7,16 @@ import { useFavorites } from "../context/FavoritesContext";
 import FavoriteButton from "./FavoriteButton";
 import { RouteBadgeGroup } from "./ui/RouteBadge";
 
+// Subway route favorites
 export default function FavoriteRoutes() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
 
-  const chinese = i18n.language
-    .toLowerCase()
-    .startsWith("zh");
+  const chinese = i18n.language.toLowerCase().startsWith("zh");
 
-  const {
-    isFavorite,
-    toggleFavorite,
-    loading,
-    error,
-    demoMode,
-  } = useFavorites();
+  const { isFavorite, isPending, toggleFavorite, loading, error, canFavorite } =
+    useFavorites();
 
+  // Fetch available subway routes.
   const routesQuery = useQuery({
     queryKey: ["transit", "routes"],
     queryFn: ({ signal }) => fetchRoutes(signal),
@@ -37,13 +31,9 @@ export default function FavoriteRoutes() {
       aria-labelledby="favorite-routes-heading"
       className="space-y-4 rounded-xl border border-slate-200 bg-white p-5"
     >
-      <h3
-        id="favorite-routes-heading"
-        className="text-xl font-bold"
-      >
-        {chinese
-          ? "收藏地铁线路"
-          : "Favorite Subway Routes"}
+      {/* Section heading */}
+      <h3 id="favorite-routes-heading" className="text-xl font-bold">
+        {chinese ? "收藏地铁线路" : "Favorite Subway Routes"}
       </h3>
 
       <p className="text-sm text-slate-600">
@@ -52,42 +42,43 @@ export default function FavoriteRoutes() {
           : "Click a star to add or remove a favorite subway route."}
       </p>
 
-      {!demoMode && (
+      {/* Authentication requirement */}
+      {!canFavorite && (
         <p className="app-helper-text">
           {chinese
-            ? "开发演示中登录后可使用收藏；正式账户收藏尚未启用。"
-            : "Sign in during development to try favorites. Account-based favorites are not enabled yet."}
+            ? "请登录您的账号以使用收藏功能。"
+            : "Sign in to your account to use favorites."}
         </p>
       )}
 
-      {demoMode && (
+      {/* Cloud favorites availability */}
+      {canFavorite && (
         <p role="status" className="app-helper-text">
           {chinese
-            ? "演示模式：收藏仅保存在此浏览器中，不与个人账户绑定。"
-            : "Demo mode: favorites are saved in this browser, not to a personal account."}
+            ? "您的收藏将同步至个人账号。"
+            : "Your favorites are synced to your personal account."}
         </p>
       )}
 
+      {/* Favorites request error */}
       {error && (
         <div role="alert" className="app-error-panel">
-          {chinese ? "无法完成收藏操作。" : error}
+          {chinese ? "无法完成收藏操作，请重试。" : error}
         </div>
       )}
 
+      {/* Routes loading state */}
       {routesQuery.isPending && (
         <p role="status">
-          {chinese
-            ? "正在加载地铁线路..."
-            : "Loading subway routes..."}
+          {chinese ? "正在加载地铁线路..." : "Loading subway routes..."}
         </p>
       )}
 
+      {/* Routes request error */}
       {routesQuery.isError && (
         <div role="alert" className="app-error-panel">
           <p>
-            {chinese
-              ? "无法加载地铁线路。"
-              : "Unable to load subway routes."}
+            {chinese ? "无法加载地铁线路。" : "Unable to load subway routes."}
           </p>
 
           <button
@@ -95,58 +86,61 @@ export default function FavoriteRoutes() {
             className="app-btn-secondary mt-3"
             onClick={() => void routesQuery.refetch()}
           >
-            {chinese ? "重试" : "Try again"}
+            {t("common.retry")}
           </button>
         </div>
       )}
 
+      {/* Empty route list */}
       {routesQuery.isSuccess && routes.length === 0 && (
         <p className="app-helper-text">
-          {chinese
-            ? "暂无可用线路。"
-            : "No subway routes are available."}
+          {chinese ? "暂无可用线路。" : "No subway routes are available."}
         </p>
       )}
 
+      {/* Subway route cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {routes.map((route) => (
-          <div
-            key={route.id}
-            className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-3"
-          >
-            <div className="min-w-0">
-              <RouteBadgeGroup
-                routeIds={[route.id]}
-                size="md"
-              />
+        {routes.map((route) => {
+          // Read the individual favorite state.
+          const saved = isFavorite("route", route.id);
 
-              <p className="mt-2 break-words text-xs text-slate-600">
-                {route.longName}
-              </p>
-            </div>
+          // Track synchronization for this route only.
+          const pending = isPending("route", route.id);
 
-            <FavoriteButton
-              isFavorite={isFavorite("route", route.id)}
-              onToggle={() =>
-                void toggleFavorite("route", route.id)
-              }
-              disabled={loading || !demoMode}
-              label={
-                !demoMode
-                  ? chinese
-                    ? "请登录开发演示以使用收藏"
-                    : "Sign in to the development demo to use favorites"
-                  : isFavorite("route", route.id)
+          return (
+            <div
+              key={route.id}
+              className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 p-3"
+            >
+              <div className="min-w-0">
+                {/* Subway route badge */}
+                <RouteBadgeGroup routeIds={[route.id]} size="md" />
+
+                {/* Subway route name */}
+                <p className="mt-2 break-words text-xs text-slate-600">
+                  {route.longName}
+                </p>
+              </div>
+
+              {/* Independent cloud favorite button */}
+              <FavoriteButton
+                isFavorite={saved}
+                pending={pending}
+                disabled={loading || !canFavorite}
+                onToggle={() => void toggleFavorite("route", route.id)}
+                label={
+                  !canFavorite
                     ? chinese
-                      ? "取消收藏"
-                      : "Remove from favorites"
-                    : chinese
-                      ? "添加收藏"
-                      : "Add to favorites"
-              }
-            />
-          </div>
-        ))}
+                      ? "请登录后使用收藏功能"
+                      : "Sign in to use favorites"
+                    : saved
+                      ? t("sharedComponents.removeFavorite")
+                      : t("sharedComponents.addFavorite")
+                }
+              />
+            </div>
+          );
+        })}
       </div>
     </section>
   );
