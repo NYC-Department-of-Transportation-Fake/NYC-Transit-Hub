@@ -1,0 +1,30 @@
+{
+  "sourceFile": "subway-routes.geojson",
+  "sourceSha256": "ffd2b6c980d8bc5eb935771ca2a722aae0f005b8d384735798a5f52da02abc96",
+  "generatedAt": "2026-11-29T07:33:44.630298+00:00",
+  "algorithm": "Exact segment matching and topology-aware path merging",
+  "routeCount": 28,
+  "originalSegmentOccurrences": 62165,
+  "uniqueSegmentCount": 8414,
+  "mergedTrackCount": 122,
+  "sharedTrackCount": 89,
+  "multiColorTrackCount": 38,
+  "coordinateCount": 8536,
+  "duplicateSegmentReductionPercent": 86.47,
+  "tracksByColorCount": {
+    "1": 84,
+    "2": 32,
+    "3": 6
+  },
+  "segmentsByColorCount": {
+    "1": 6144,
+    "2": 1977,
+    "3": 293
+  },
+  "coordinateOrder": [
+    "longitude",
+    "latitude"
+  ],
+  "validationPassed": true,
+  "note": "Shared geographic paths derived from scheduled MTA GTFS route geometry. Exact geometric overlap does not necessarily represent a single physical track. Near-matching segments are not merged. Original geographic coordinates and route memberships are preserved."
+}
