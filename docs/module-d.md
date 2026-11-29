@@ -749,3 +749,70 @@ availability of live transit data.
 ### Development Branch
 
 feature/full-multilingual-support
+
+## In-App Notifications
+
+### Implemented Features
+
+- Notification bell displayed for signed-in users.
+- Real-time unread notification count.
+- Personalized MTA service alerts based on favorite subway routes.
+- Automatic alert refresh every 60 seconds while active.
+- Manual notification refresh.
+- Mark individual notifications as read.
+- Mark all notifications as read.
+- Read-status persistence using localStorage.
+- English and Chinese interface support.
+- Loading, error, and empty-state handling.
+- Keyboard Escape and outside-click dismissal.
+
+### Implementation Files
+
+- `frontend/src/hooks/useNotifications.ts`
+  - Notification filtering, deduplication, unread count,
+    read-status management, and localStorage persistence.
+- `frontend/src/components/NotificationBell.tsx`
+  - Notification bell, badge, dropdown panel, and controls.
+- `frontend/src/App.tsx`
+  - Notification bell integration into account controls.
+- `frontend/src/locales/en.json`
+  - English notification translations.
+- `frontend/src/locales/zh.json`
+  - Chinese notification translations.
+
+### Existing Services Reused
+
+- FavoritesContext
+- MTA alerts API
+- TanStack React Query cache
+- Reusable Button component
+- React-i18next translation system
+
+### Manual Regression Testing
+
+- [x] Notification bell appears after signing in.
+- [x] Notification panel opens and closes.
+- [x] No-favorites empty state displays correctly.
+- [x] Chinese interface displays correctly.
+- [x] MTA service alerts are displayed.
+- [x] Unread count displays correctly.
+- [x] Individual mark-as-read functionality works.
+- [x] Mark-all-as-read functionality works.
+- [x] Read status persists after browser refresh.
+- [x] English and Chinese language switching works.
+- [x] Removing favorite routes updates notifications.
+- [x] Existing application functionality remains operational.
+- [x] Frontend production build succeeds.
+- [ ] Independent loading and network-error state testing.
+
+### Current Limitations and Future Integration
+
+- Notification read status is stored locally per browser.
+- Future Firebase integration should associate notification
+  read status with individual authenticated users.
+- Official MTA alert content remains in its original English.
+- Both current and upcoming service alerts are included.
+- Notification logic is separated from the UI to facilitate
+  future Firestore integration.
+- Existing Firebase integration work remains independent.
+

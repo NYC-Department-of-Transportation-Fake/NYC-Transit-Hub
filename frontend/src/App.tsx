@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import LanguageSwitcher from "./components/LanguageSwitcher";
+import NotificationBell from "./components/NotificationBell";
 import { FavoritesProvider } from "./context/FavoritesContext";
 
 import Button from "./components/ui/Button";
@@ -208,6 +209,7 @@ function AccountControls({
     <div className="flex flex-wrap items-center gap-2 sm:justify-end sm:gap-3">
       {/* Language Switcher */}
       <LanguageSwitcher />
+      {signedIn && <NotificationBell />}
 
       {/* Authentication Controls */}
       {signedIn ? (
