@@ -1,13 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import { FavoritesProvider } from "./context/FavoritesContext";
+import { useAuth } from "./context/AuthContext";
 
 import Button from "./components/ui/Button";
-import Card from "./components/ui/Card";
-import PageHeader from "./components/ui/PageHeader";
 
 import MapPage from "./pages/MapPage";
 import ServiceStatusPage from "./pages/ServiceStatusPage";
@@ -15,6 +14,11 @@ import StationsPage from "./pages/StationsPage";
 import StationDetailPage from "./pages/StationDetailPage";
 import JourneysPage from "./pages/JourneysPage";
 import FavoritesPage from "./pages/FavoritesPage";
+
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import AccountPage from "./pages/AccountPage";
 
 // Available navigation icons
 type NavigationIconName = "map" | "station" | "journey" | "status" | "favorite";
@@ -81,6 +85,7 @@ function NavigationIcon({ name }: { name: NavigationIconName }) {
       {name === "station" && (
         <>
           <rect x="5" y="3" width="14" height="16" rx="4" />
+
           <path d="M5 11h14" />
           <circle cx="9" cy="15" r="1" />
           <circle cx="15" cy="15" r="1" />
@@ -99,9 +104,10 @@ function NavigationIcon({ name }: { name: NavigationIconName }) {
       )}
 
       {name === "status" && <path d="M3 12h4l3-8 4 16 3-8h4" />}
+
       {name === "favorite" && (
-  <path d="m12 2 3.1 6.3 7 .9-5.1 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5.1-4.9 7-.9Z" />
-)}
+        <path d="m12 2 3.1 6.3 7 .9-5.1 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5.1-4.9 7-.9Z" />
+      )}
     </svg>
   );
 }
@@ -109,13 +115,14 @@ function NavigationIcon({ name }: { name: NavigationIconName }) {
 // Application brand
 function AppBrand() {
   const { t } = useTranslation();
+
   return (
     <Link
       to="/"
       aria-label={t("brand.homeLabel")}
       className="inline-flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nyu focus-visible:ring-offset-2"
     >
-      {/* Brand Icon */}
+      {/* Brand icon */}
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-nyu text-white sm:h-12 sm:w-12">
         <svg
           aria-hidden="true"
@@ -145,7 +152,7 @@ function AppBrand() {
         </svg>
       </span>
 
-      {/* Brand Information */}
+      {/* Brand information */}
       <span className="min-w-0">
         <span className="block text-xl font-bold tracking-tight text-nyu sm:text-2xl">
           {t("brand.title")}
@@ -159,7 +166,7 @@ function AppBrand() {
   );
 }
 
-// Global navigation bar with multilingual support
+// Global navigation bar
 function NavigationBar() {
   const { t } = useTranslation();
 
@@ -192,34 +199,100 @@ function NavigationBar() {
 
 // Account controls properties
 type AccountControlsProps = {
-  signedIn: boolean | null;
   onSignOut: () => Promise<void>;
   signingOut: boolean;
 };
 
-// Authentication and language controls
-function AccountControls({
-  signedIn,
-  onSignOut,
-  signingOut,
-}: AccountControlsProps) {
-  const { t } = useTranslation();
+// Firebase authentication and language controls
+function AccountControls({ onSignOut, signingOut }: AccountControlsProps) {
+  const { t, i18n } = useTranslation();
+
+  const { user, loading } = useAuth();
+
+  const chinese = i18n.language.toLowerCase().startsWith("zh");
+
+  const initials =
+    (user?.displayName || user?.email || "U")
+      .trim()
+      .slice(0, 1)
+      .toUpperCase() || "U";
+
   return (
     <div className="flex flex-wrap items-center gap-2 sm:justify-end sm:gap-3">
-      {/* Language Switcher */}
+      {/* Language switcher */}
       <LanguageSwitcher />
 
-      {/* Authentication Controls */}
-      {signedIn ? (
+      {/* Authentication loading state */}
+      {loading ? (
+        <span role="status" className="text-sm text-app-muted">
+          {t("auth.loading")}
+        </span>
+      ) : user ? (
         <div className="flex flex-wrap items-center gap-2">
+          {/* Authentication status */}
           <span className="inline-flex items-center gap-1.5 text-sm font-medium text-app-success">
             <span
               aria-hidden="true"
               className="h-2 w-2 rounded-full bg-app-success"
             />
+
             {t("auth.signedIn")}
           </span>
 
+          {/* Personal account link */}
+          <NavLink
+            to="/account"
+            title={user.email ?? undefined}
+            aria-label={chinese ? "打开我的账号" : "Open my account"}
+            className={({ isActive }) =>
+              [
+                "inline-flex min-w-0 max-w-56 items-center gap-2",
+                "rounded-lg border px-2.5 py-1.5",
+                "text-sm font-semibold",
+                "transition-colors motion-reduce:transition-none",
+                "focus-visible:outline-2",
+                "focus-visible:outline-offset-2",
+                "focus-visible:outline-nyu",
+                isActive
+                  ? "border-nyu bg-nyu-light text-nyu"
+                  : "border-app-border text-nyu hover:border-nyu hover:bg-nyu-light",
+              ].join(" ")
+            }
+          >
+            {/* Account avatar */}
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-nyu text-xs font-bold text-white"
+            >
+              {initials}
+            </span>
+
+            {/* Account display name */}
+            <span className="min-w-0 truncate">
+              {user.displayName ||
+                user.email ||
+                (chinese ? "我的账号" : "My Account")}
+            </span>
+
+            {/* Account navigation indicator */}
+            <svg
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="shrink-0"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </NavLink>
+
+          {/* Sign-out button */}
           <Button
             variant="secondary"
             size="sm"
@@ -244,194 +317,10 @@ function AccountControls({
   );
 }
 
-// Login page properties
-type LoginPageProps = {
-  signedIn: boolean | null;
-  onSignedIn: () => void;
-};
-
-// Login page
-function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
-  const { t } = useTranslation();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const [errorMessage, setErrorMessage] = useState("");
-
-  // Existing backend authentication integration
-  const handleSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (isSubmitting) {
-      return;
-    }
-
-    const form = event.currentTarget;
-    const fields = new FormData(form);
-
-    setIsSubmitting(true);
-    setErrorMessage("");
-
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-        },
-
-        body: JSON.stringify({
-          email: fields.get("email"),
-          password: fields.get("password"),
-        }),
-      });
-
-      if (response.status === 401) {
-        setErrorMessage("auth.errors.invalidCredentials");
-
-        return;
-      }
-
-      if (!response.ok || (await response.json()).signedIn !== true) {
-        setErrorMessage(
-          "auth.errors.signInFailed",
-        );
-
-        return;
-      }
-
-      form.reset();
-
-      onSignedIn();
-    } catch {
-      setErrorMessage("auth.errors.signInUnavailable");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <section className="app-page">
-      <div className="mx-auto w-full max-w-md">
-        {/* Login Page Header */}
-        <PageHeader title={t("auth.signIn")} description={t("auth.description")} />
-
-        {signedIn ? (
-          <Card variant="default" padding="lg">
-            <div
-              role="status"
-              className="flex flex-col items-center py-3 text-center"
-            >
-              <div
-                aria-hidden="true"
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-app-success"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="28"
-                  height="28"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m5 12 4 4L19 6" />
-                </svg>
-              </div>
-
-              <h2 className="app-section-title mt-4">{t("auth.successTitle")} </h2>
-
-              <p className="app-helper-text mt-2">
-                {t("auth.successDescription")}
-              </p>
-
-              <Link to="/" className="app-btn-primary mt-5 w-full">
-                {t("common.backToMap")}
-              </Link>
-            </div>
-          </Card>
-        ) : (
-          <Card variant="default" padding="lg">
-            {/* Login Form */}
-            <form onSubmit={handleSignIn} className="space-y-4">
-              {/* Email Address */}
-              <div>
-                <label htmlFor="login-email" className="app-label">
-                  {t("auth.email")}
-                </label>
-
-                <input
-                  id="login-email"
-                  type="email"
-                  name="email"
-                  autoComplete="username"
-                  required
-                  disabled={isSubmitting}
-                  placeholder={t("auth.emailPlaceholder")}
-                  className="app-input mt-2"
-                />
-              </div>
-
-              {/* Password */}
-              <div>
-                <label htmlFor="login-password" className="app-label">
-                  {t("auth.password")}
-                </label>
-
-                <input
-                  id="login-password"
-                  type="password"
-                  name="password"
-                  autoComplete="current-password"
-                  required
-                  disabled={isSubmitting}
-                  placeholder={t("auth.passwordPlaceholder")}
-                  className="app-input mt-2"
-                />
-              </div>
-
-              {/* Authentication Error */}
-              {errorMessage && (
-                <div role="alert" className="app-error-panel break-words">
-                  {t(errorMessage)}
-                </div>
-              )}
-
-              {/* Sign In Button */}
-              <Button
-                type="submit"
-                variant="primary"
-                size="md"
-                fullWidth
-                loading={isSubmitting}
-                loadingText={t("auth.signingIn")}
-              >
-                {t("auth.signIn")}
-              </Button>
-            </form>
-          </Card>
-        )}
-
-        {/* Return to Map */}
-        {!signedIn && (
-          <div className="mt-4 text-center">
-            <Link
-              to="/"
-              className="text-sm font-medium text-nyu underline underline-offset-2 hover:text-nyu-hover"
-            >
-              {t("common.backToMap")}
-            </Link>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
 // Page not found
 function NotFoundPage() {
   const { t } = useTranslation();
+
   return (
     <section
       aria-labelledby="not-found-title"
@@ -442,6 +331,7 @@ function NotFoundPage() {
         className="flex h-16 w-16 items-center justify-center rounded-full bg-nyu-light text-nyu"
       >
         <svg
+          aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           width="32"
           height="32"
@@ -460,7 +350,9 @@ function NotFoundPage() {
         </svg>
       </div>
 
-      <p className="mt-5 text-sm font-semibold text-nyu">{t("notFound.errorCode")} </p>
+      <p className="mt-5 text-sm font-semibold text-nyu">
+        {t("notFound.errorCode")}
+      </p>
 
       <h1
         id="not-found-title"
@@ -475,6 +367,7 @@ function NotFoundPage() {
 
       <Link to="/" className="app-btn-primary mt-6">
         <NavigationIcon name="map" />
+
         {t("common.backToMap")}
       </Link>
     </section>
@@ -484,51 +377,15 @@ function NotFoundPage() {
 // Main application
 export default function App() {
   const { t } = useTranslation();
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+
+  const { user, idToken, signOut, error: firebaseError } = useAuth();
 
   const [signingOut, setSigningOut] = useState(false);
 
   const [authError, setAuthError] = useState("");
 
-  // Check the existing authentication session
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function checkSession() {
-      try {
-        const response = await fetch("/api/auth/session", {
-          signal: controller.signal,
-          cache: "no-store",
-        });
-
-        if (!response.ok) {
-          return;
-        }
-
-        const session = await response.json();
-
-        if (!controller.signal.aborted) {
-          setSignedIn((current) => current ?? session.signedIn === true);
-        }
-      } catch {
-        // Keep the sign-in link available
-        // if the session check fails.
-      }
-    }
-
-    void checkSession();
-
-    return () => controller.abort();
-  }, []);
-
-  // Handle successful authentication
-  const handleSignedIn = () => {
-    setSignedIn(true);
-    setAuthError("");
-  };
-
-  // Existing backend sign-out integration
-  const handleSignOut = async () => {
+  // End the Firebase authentication session.
+  async function handleSignOut(): Promise<void> {
     if (signingOut) {
       return;
     }
@@ -537,33 +394,22 @@ export default function App() {
     setAuthError("");
 
     try {
-      const response = await fetch("/api/auth/logout", {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-        },
-
-        body: "{}",
-      });
-
-      if (response.ok && (await response.json()).signedIn === false) {
-        setSignedIn(false);
-        return;
-      }
-
-      setAuthError("auth.errors.signOutFailed");
+      await signOut();
     } catch {
-      setAuthError("auth.errors.signOutUnavailable");
+      setAuthError("auth.errors.signOutFailed");
     } finally {
       setSigningOut(false);
     }
-  };
+  }
 
   return (
-    <FavoritesProvider demoMode={import.meta.env.DEV && signedIn === true}>
+    <FavoritesProvider
+      idToken={idToken}
+      userId={user?.uid ?? null}
+      demoMode={false}
+    >
       <div className="min-h-screen bg-app-background text-app-text">
-        {/* Skip Navigation for Keyboard Users */}
+        {/* Skip navigation for keyboard users */}
         <a
           href="#main-content"
           className="sr-only z-[2000] rounded-lg bg-nyu px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:outline-none focus:ring-2 focus:ring-nyu"
@@ -571,66 +417,79 @@ export default function App() {
           {t("accessibility.skipToContent")}
         </a>
 
-        {/* Global Header */}
+        {/* Global header */}
         <header className="border-b border-app-border bg-app-surface shadow-sm">
           <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-6">
-            {/* Application Brand and Account Controls */}
+            {/* Application brand and account controls */}
             <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <AppBrand />
 
               <AccountControls
-                signedIn={signedIn}
                 onSignOut={handleSignOut}
                 signingOut={signingOut}
               />
             </div>
 
-            {/* Global Navigation */}
+            {/* Global navigation */}
             <NavigationBar />
 
-            {/* Authentication Error */}
+            {/* Authentication action error */}
             {authError && (
               <div role="alert" className="app-error-panel mt-3 break-words">
                 {t(authError)}
               </div>
             )}
+
+            {/* Firebase authentication error */}
+            {firebaseError && (
+              <div role="alert" className="app-error-panel mt-3 break-words">
+                {t("auth.errors.tokenUnavailable")}
+              </div>
+            )}
           </div>
         </header>
 
-        {/* Main Application Content */}
+        {/* Main application content */}
         <main
           id="main-content"
           tabIndex={-1}
           className="mx-auto w-full min-w-0 max-w-6xl p-3 focus:outline-none sm:p-6"
         >
           <Routes>
-            {/* Subway Map */}
+            {/* Subway map */}
             <Route path="/" element={<MapPage />} />
 
-            {/* Station Search */}
+            {/* Station search */}
             <Route path="/stations" element={<StationsPage />} />
 
-            {/* Station Details and Live Arrivals */}
-            <Route path="/stations/:stationId" element={<StationDetailPage />} />
-
-            {/* Journey Planning */}
-            <Route path="/journeys" element={<JourneysPage />} />
-
-            {/* Service Status and Accessibility */}
-            <Route path="/status" element={<ServiceStatusPage />} />
-
-            {/* Personal Favorites */}
-<Route path="/favorites" element={<FavoritesPage />} />
-
-            {/* Authentication */}
+            {/* Station details and live arrivals */}
             <Route
-              path="/login"
-              element={
-                <LoginPage signedIn={signedIn} onSignedIn={handleSignedIn} />
-              }
+              path="/stations/:stationId"
+              element={<StationDetailPage />}
             />
 
-            {/* Invalid Routes */}
+            {/* Journey planning */}
+            <Route path="/journeys" element={<JourneysPage />} />
+
+            {/* Service status and accessibility */}
+            <Route path="/status" element={<ServiceStatusPage />} />
+
+            {/* Personal favorites */}
+            <Route path="/favorites" element={<FavoritesPage />} />
+
+            {/* Personal account and preferences */}
+            <Route path="/account" element={<AccountPage />} />
+
+            {/* Firebase sign-in */}
+            <Route path="/login" element={<LoginPage />} />
+
+            {/* Firebase account registration */}
+            <Route path="/register" element={<RegisterPage />} />
+
+            {/* Firebase password reset */}
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+
+            {/* Invalid routes */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>

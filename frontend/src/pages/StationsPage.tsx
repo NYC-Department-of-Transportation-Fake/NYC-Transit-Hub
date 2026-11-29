@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+
 import FavoriteButton from "../components/FavoriteButton";
 import { useFavorites } from "../context/FavoritesContext";
 
@@ -18,14 +19,17 @@ import { RouteBadgeGroup } from "../components/ui/RouteBadge";
 export default function StationsPage() {
   const [params, setParams] = useSearchParams();
   const { t, i18n } = useTranslation();
-  const chinese = i18n.language.toLowerCase().startsWith("zh");
-  const { isFavorite, toggleFavorite, loading, error, demoMode } = useFavorites();
 
-  // Read search filters from URL parameters
+  const chinese = i18n.language.toLowerCase().startsWith("zh");
+
+  const { isFavorite, isPending, toggleFavorite, loading, error, canFavorite } =
+    useFavorites();
+
+  // Read search filters from URL parameters.
   const query = params.get("query") ?? "";
   const routeId = params.get("routeId") ?? "";
 
-  // Fetch matching subway stations
+  // Fetch matching subway stations.
   const stations = useQuery({
     queryKey: ["transit", "stations", query, routeId],
 
@@ -35,7 +39,7 @@ export default function StationsPage() {
     retry: 1,
   });
 
-  // Fetch available subway lines
+  // Fetch available subway lines.
   const routes = useQuery({
     queryKey: ["transit", "routes"],
 
@@ -45,12 +49,11 @@ export default function StationsPage() {
     retry: 1,
   });
 
-  // Handle station search submission
+  // Handle station search submission.
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const form = new FormData(event.currentTarget);
-
     const next = new URLSearchParams();
 
     const name = String(form.get("query") ?? "").trim();
@@ -68,42 +71,47 @@ export default function StationsPage() {
     setParams(next);
   };
 
-  // Preserve the selected line if route data is unavailable
+  // Preserve the selected line if route data is unavailable.
   const selectedRouteUnavailable =
     routeId !== "" && !routes.data?.data.some((route) => route.id === routeId);
 
-  // Preserve search filters when navigating to station details
+  // Preserve search filters when navigating to station details.
   const searchString = params.toString();
 
   return (
     <section className="app-page">
-      {/* Shared Page Header */}
+      {/* Shared page header */}
       <PageHeader
         title={t("stations.title")}
         description={t("stations.description")}
       />
 
-      {!demoMode && (
+      {/* Authentication requirement */}
+      {!canFavorite && (
         <p className="app-helper-text">
           {chinese
-            ? "开发演示中登录后可使用收藏；正式账户收藏尚未启用。"
-            : "Sign in during development to try favorites. Account-based favorites are not enabled yet."}
+            ? "请登录您的账号以使用收藏功能。"
+            : "Sign in to your account to use favorites."}
         </p>
       )}
-      {demoMode && (
+
+      {/* Cloud favorites availability */}
+      {canFavorite && (
         <p className="app-helper-text" role="status">
           {chinese
-            ? "演示模式：收藏仅保存在此浏览器中，不与个人账户绑定。"
-            : "Demo mode: favorites are saved in this browser, not to a personal account."}
+            ? "您的收藏将同步至个人账号。"
+            : "Your favorites are synced to your personal account."}
         </p>
       )}
+
+      {/* Favorites error */}
       {error && (
         <div role="alert" className="app-error-panel">
           {chinese ? "无法完成收藏操作。请检查登录状态后重试。" : error}
         </div>
       )}
 
-      {/* Shared Station Search Card */}
+      {/* Shared station search card */}
       <Card variant="default" padding="md">
         <form
           key={params.toString()}
@@ -111,7 +119,7 @@ export default function StationsPage() {
           aria-label={t("stations.searchLabel")}
           className="flex flex-col gap-4 lg:flex-row lg:items-end"
         >
-          {/* Station Name Search */}
+          {/* Station name search */}
           <div className="min-w-0 flex-1">
             <label htmlFor="station-search" className="app-label">
               {t("stations.name")}
@@ -127,7 +135,7 @@ export default function StationsPage() {
             />
           </div>
 
-          {/* Subway Line Filter */}
+          {/* Subway line filter */}
           <div className="min-w-0 lg:w-64">
             <label htmlFor="station-line" className="app-label">
               {t("stations.line")}
@@ -155,9 +163,9 @@ export default function StationsPage() {
             </select>
           </div>
 
-          {/* Search Actions */}
+          {/* Search actions */}
           <div className="grid grid-cols-2 gap-2 lg:flex lg:items-center">
-            {/* Search Button */}
+            {/* Search button */}
             <Button
               type="submit"
               variant="primary"
@@ -184,7 +192,7 @@ export default function StationsPage() {
               {t("stations.search")}
             </Button>
 
-            {/* Clear Search Link */}
+            {/* Clear search link */}
             <Link
               to="/stations"
               onClick={(event) => {
@@ -199,7 +207,7 @@ export default function StationsPage() {
           </div>
         </form>
 
-        {/* Route Filter Error */}
+        {/* Route filter error */}
         {routes.isError && (
           <div role="alert" className="app-error-panel mt-4">
             <p className="font-medium">{t("stations.lineError")}</p>
@@ -218,14 +226,14 @@ export default function StationsPage() {
         )}
       </Card>
 
-      {/* Station Loading State */}
+      {/* Station loading state */}
       {stations.isPending && (
         <Card className="mt-4 sm:mt-6">
           <div
             role="status"
             className="flex items-center gap-3 text-sm text-app-muted"
           >
-            {/* Loading Spinner */}
+            {/* Loading spinner */}
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -252,7 +260,7 @@ export default function StationsPage() {
             <span>{t("stations.loading")}</span>
           </div>
 
-          {/* Loading Skeleton */}
+          {/* Loading skeleton */}
           <div
             aria-hidden="true"
             className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
@@ -279,12 +287,14 @@ export default function StationsPage() {
         </Card>
       )}
 
-      {/* Station Error State */}
+      {/* Station error state */}
       {stations.isError && (
         <div role="alert" className="app-error-panel mt-4 sm:mt-6">
           <p className="font-semibold">{t("stations.error")}</p>
 
-          <p className="mt-2 break-words">{chinese ? t("stations.errorDetail") : stations.error.message}</p>
+          <p className="mt-2 break-words">
+            {chinese ? t("stations.errorDetail") : stations.error.message}
+          </p>
 
           <Button
             variant="secondary"
@@ -299,56 +309,56 @@ export default function StationsPage() {
         </div>
       )}
 
-      {/* Station Search Results */}
+      {/* Station search results */}
       {stations.data && (
         <section
           aria-labelledby="station-results-heading"
           className="mt-4 min-w-0 sm:mt-6"
         >
-          {/* Results Header */}
+          {/* Results header */}
           <Card variant="default" padding="md">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="station-results-heading" className="app-section-title">
                 {t("stations.results")}
               </h2>
 
-              {/* Matching Station Count */}
+              {/* Matching station count */}
               <span
                 role="status"
                 className="rounded-full bg-nyu-light px-3 py-1.5 text-sm font-semibold text-nyu"
               >
-                {t("stations.count", { count: stations.data.total })}
+                {t("stations.count", {
+                  count: stations.data.total,
+                })}
               </span>
             </div>
 
-            {/* Active Search Filters */}
+            {/* Active search filters */}
             {(query || routeId) && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="app-helper-text">{t("stations.active")}</span>
 
-                {/* Search Query */}
+                {/* Search query */}
                 {query && (
                   <span className="max-w-full break-words rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-app-text sm:text-sm">
                     {query}
                   </span>
                 )}
 
-                {/* Selected Subway Line */}
+                {/* Selected subway line */}
                 {routeId && <RouteBadgeGroup routeIds={[routeId]} size="sm" />}
               </div>
             )}
 
-            {/* Station Data Information */}
-            <p className="app-helper-text mt-3">
-              {t("stations.note")}
-            </p>
+            {/* Station data information */}
+            <p className="app-helper-text mt-3">{t("stations.note")}</p>
           </Card>
 
-          {/* Empty Search Results */}
+          {/* Empty search results */}
           {stations.data.total === 0 && (
             <Card variant="outlined" padding="lg" className="mt-4">
               <div className="flex flex-col items-center py-4 text-center">
-                {/* Empty Search Icon */}
+                {/* Empty search icon */}
                 <div className="flex h-14 w-14 items-center justify-center rounded-full bg-nyu-light text-nyu">
                   <svg
                     aria-hidden="true"
@@ -383,89 +393,106 @@ export default function StationsPage() {
             </Card>
           )}
 
-          {/* Station Cards */}
+          {/* Station cards */}
           <ul className="mt-4 grid list-none gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {stations.data.data.map((station) => (
-              <li key={station.id} className="relative min-w-0">
-                {/* Entire Station Card Is Clickable */}
-                <Link
-                  to={`/stations/${encodeURIComponent(
-                    station.id,
-                  )}${searchString ? `?${searchString}` : ""}`}
-                  className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nyu"
-                >
-                  <Card
-                    variant="default"
-                    padding="md"
-                    className="flex h-full flex-col transition-colors group-hover:border-nyu motion-reduce:transition-none"
+            {stations.data.data.map((station) => {
+              // Read the individual favorite state.
+              const saved = isFavorite("station", station.id);
+
+              // Track synchronization for this station only.
+              const pending = isPending("station", station.id);
+
+              return (
+                <li key={station.id} className="relative min-w-0">
+                  {/* Entire station card is clickable */}
+                  <Link
+                    to={`/stations/${encodeURIComponent(
+                      station.id,
+                    )}${searchString ? `?${searchString}` : ""}`}
+                    className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nyu"
                   >
-                    {/* Station Name */}
-                    <h3 className="break-words pr-12 text-base font-bold text-app-text group-hover:text-nyu sm:text-lg">
-                      {station.name}
-                    </h3>
+                    <Card
+                      variant="default"
+                      padding="md"
+                      className="flex h-full flex-col transition-colors group-hover:border-nyu motion-reduce:transition-none"
+                    >
+                      {/* Station name */}
+                      <h3 className="break-words pr-12 text-base font-bold text-app-text group-hover:text-nyu sm:text-lg">
+                        {station.name}
+                      </h3>
 
-                    {/* Shared Subway Route Badges */}
-                    {station.routeIds.length > 0 ? (
-                      <RouteBadgeGroup
-                        routeIds={station.routeIds}
-                        size="md"
-                        className="mt-3"
-                      />
-                    ) : (
-                      <p className="app-helper-text mt-3">
-                        {t("stations.noLines")}
+                      {/* Shared subway route badges */}
+                      {station.routeIds.length > 0 ? (
+                        <RouteBadgeGroup
+                          routeIds={station.routeIds}
+                          size="md"
+                          className="mt-3"
+                        />
+                      ) : (
+                        <p className="app-helper-text mt-3">
+                          {t("stations.noLines")}
+                        </p>
+                      )}
+
+                      {/* Station ID */}
+                      <p className="app-helper-text mt-3 break-words">
+                        {t("map.stationId", {
+                          id: station.id,
+                        })}
                       </p>
-                    )}
 
-                    {/* Station ID */}
-                    <p className="app-helper-text mt-3 break-words">
-                      {t("map.stationId", { id: station.id })}
-                    </p>
+                      {/* View arrivals action */}
+                      <div className="mt-auto pt-4">
+                        <div className="flex items-center justify-between gap-2 border-t border-app-border pt-3">
+                          <span className="text-sm font-semibold text-nyu">
+                            {t("stations.view")}
+                          </span>
 
-                    {/* View Arrivals Action */}
-                    <div className="mt-auto pt-4">
-                      <div className="flex items-center justify-between gap-2 border-t border-app-border pt-3">
-                        <span className="text-sm font-semibold text-nyu">
-                          {t("stations.view")}
-                        </span>
+                          <svg
+                            aria-hidden="true"
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="shrink-0 text-nyu transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:transform-none"
+                          >
+                            <path d="M5 12h14" />
 
-                        <svg
-                          aria-hidden="true"
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="shrink-0 text-nyu transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:transform-none"
-                        >
-                          <path d="M5 12h14" />
-
-                          <path d="m12 5 7 7-7 7" />
-                        </svg>
+                            <path d="m12 5 7 7-7 7" />
+                          </svg>
+                        </div>
                       </div>
-                    </div>
-                  </Card>
-                </Link>
-                <div className="absolute right-3 top-3 z-10">
-                  <FavoriteButton
-                    isFavorite={isFavorite("station", station.id)}
-                    onToggle={() => void toggleFavorite("station", station.id)}
-                    disabled={loading || !demoMode}
-                    label={
-                      !demoMode
-                        ? (chinese ? "请登录开发演示以使用收藏" : "Sign in to the development demo to use favorites")
-                        : isFavorite("station", station.id)
-                          ? (chinese ? "取消收藏" : "Remove from favorites")
-                          : (chinese ? "添加收藏" : "Add to favorites")
-                    }
-                  />
-                </div>
-              </li>
-            ))}
+                    </Card>
+                  </Link>
+
+                  {/* Independent cloud favorite button */}
+                  <div className="absolute right-3 top-3 z-10">
+                    <FavoriteButton
+                      isFavorite={saved}
+                      pending={pending}
+                      disabled={loading || !canFavorite}
+                      onToggle={() =>
+                        void toggleFavorite("station", station.id)
+                      }
+                      label={
+                        !canFavorite
+                          ? chinese
+                            ? "请登录后使用收藏功能"
+                            : "Sign in to use favorites"
+                          : saved
+                            ? t("sharedComponents.removeFavorite")
+                            : t("sharedComponents.addFavorite")
+                      }
+                    />
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
