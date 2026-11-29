@@ -421,5 +421,24 @@
     "train": "{{route}} train",
     "subwayRoutes": "Subway routes",
     "additionalRoutes": "Additional routes: {{routes}}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Service alerts for your favorite subway routes.",
+    "close": "Close notifications",
+    "unreadCount_one": "{{count}} unread notification",
+    "unreadCount_other": "{{count}} unread notifications",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing...",
+    "markAllAsRead": "Mark all as read",
+    "markAsRead": "Mark as read",
+    "loading": "Loading notifications...",
+    "error": "Unable to load notifications. Please try again.",
+    "noFavorites": "Add subway routes to your favorites to receive personalized service alerts.",
+    "empty": "No service alerts for your favorite routes.",
+    "originalLanguage": "Official MTA alerts are displayed in their original English.",
+    "read": "Read",
+    "unread": "Unread",
+    "viewDetails": "View details"
   }
 }

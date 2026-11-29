@@ -415,5 +415,23 @@
     "train": "{{route}} 号线",
     "subwayRoutes": "地铁线路",
     "additionalRoutes": "其他地铁线路：{{routes}}"
+  },
+  "notifications": {
+    "title": "站内通知",
+    "description": "查看您收藏的地铁线路的服务通知。",
+    "close": "关闭通知",
+    "unreadCount_other": "{{count}} 条未读通知",
+    "refresh": "刷新",
+    "refreshing": "正在刷新...",
+    "markAllAsRead": "全部标为已读",
+    "markAsRead": "标为已读",
+    "loading": "正在加载通知...",
+    "error": "无法加载通知，请重试。",
+    "noFavorites": "请收藏地铁线路，以接收个性化服务通知。",
+    "empty": "您收藏的线路目前没有服务通知。",
+    "originalLanguage": "MTA 官方服务通知以英文原文显示。",
+    "read": "已读",
+    "unread": "未读",
+    "viewDetails": "查看详情"
   }
 }
