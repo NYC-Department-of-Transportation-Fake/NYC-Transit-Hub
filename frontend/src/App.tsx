@@ -16,9 +16,10 @@ import StationsPage from "./pages/StationsPage";
 import StationDetailPage from "./pages/StationDetailPage";
 import JourneysPage from "./pages/JourneysPage";
 import FavoritesPage from "./pages/FavoritesPage";
+import PersonalDashboardPage from "./pages/PersonalDashboardPage";
 
 // Available navigation icons
-type NavigationIconName = "map" | "station" | "journey" | "status" | "favorite";
+type NavigationIconName = "map" | "station" | "journey" | "status" | "favorite" | "dashboard";
 
 // Global navigation configuration
 const NAV_ITEMS: {
@@ -52,6 +53,11 @@ const NAV_ITEMS: {
     to: "/favorites",
     labelKey: "nav.favorites",
     icon: "favorite",
+  },
+  {
+    to: "/dashboard",
+    labelKey: "nav.dashboard",
+    icon: "dashboard",
   },
 ];
 
@@ -100,6 +106,15 @@ function NavigationIcon({ name }: { name: NavigationIconName }) {
       )}
 
       {name === "status" && <path d="M3 12h4l3-8 4 16 3-8h4" />}
+      {name === "dashboard" && (
+        <>
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </>
+      )}
+
       {name === "favorite" && (
   <path d="m12 2 3.1 6.3 7 .9-5.1 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5.1-4.9 7-.9Z" />
 )}
@@ -623,6 +638,12 @@ export default function App() {
 
             {/* Personal Favorites */}
 <Route path="/favorites" element={<FavoritesPage />} />
+
+            {/* Personal Dashboard */}
+            <Route
+              path="/dashboard"
+              element={<PersonalDashboardPage signedIn={signedIn} />}
+            />
 
             {/* Authentication */}
             <Route

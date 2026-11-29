@@ -7,7 +7,8 @@
     "planTrip": "行程规划",
     "favorites": "我的收藏",
     "signIn": "登录",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "dashboard": "个人仪表盘"
   },
   "language": {
     "english": "English",
@@ -433,5 +434,24 @@
     "read": "已读",
     "unread": "未读",
     "viewDetails": "查看详情"
+  },
+  "dashboard": {
+    "title": "个人仪表盘",
+    "description": "您的个性化纽约地铁出行概览。",
+    "welcome": "欢迎回来！",
+    "welcomeDescription": "随时查看您收藏的地铁线路、车站及最新运营通知。",
+    "signInRequired": "请登录以访问您的个人仪表盘。",
+    "demoNotice": "演示模式：收藏和通知已读状态保存在当前浏览器中，尚未绑定个人账户。",
+    "favoriteRoutes": "收藏线路",
+    "favoriteStations": "收藏车站",
+    "unreadNotifications": "未读通知",
+    "favoritesError": "无法加载您的收藏。",
+    "noRoutes": "您还没有收藏任何地铁线路。",
+    "noStations": "您还没有收藏任何车站。",
+    "manageFavorites": "管理收藏",
+    "browseStations": "浏览车站",
+    "personalizedAlerts": "个性化运营通知",
+    "viewAllAlerts": "查看全部运营通知",
+    "quickNavigation": "快捷导航"
   }
 }

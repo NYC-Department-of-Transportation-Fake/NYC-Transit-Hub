@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useFavorites } from "../context/FavoritesContext";
 import { fetchAlerts } from "../services/mta";
@@ -21,6 +22,40 @@ function readStoredIds(): string[] {
   }
 }
 
+// Shared notification read state.
+// Both the dashboard and notification bell subscribe
+// to the same state.
+let sharedReadIds = readStoredIds();
+
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getSnapshot() {
+  return sharedReadIds;
+}
+
+function updateReadIds(ids: string[]) {
+  sharedReadIds = [...new Set(ids)];
+
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(sharedReadIds)
+    );
+  } catch {
+    // Notifications remain usable if storage fails.
+  }
+
+  listeners.forEach((listener) => listener());
+}
+
 // Normalize route IDs before comparing them.
 function normalizeRoute(route: string): string {
   return route.trim().toUpperCase();
@@ -33,8 +68,10 @@ export function useNotifications() {
     error: favoritesError,
   } = useFavorites();
 
-  const [readIds, setReadIds] =
-    useState<string[]>(readStoredIds);
+  const readIds = useSyncExternalStore(
+    subscribe,
+    getSnapshot
+  );
 
   // Only subway route favorites are relevant.
   const favoriteRoutes = new Set(
@@ -79,34 +116,18 @@ export function useNotifications() {
     (notification) => !notification.isRead
   ).length;
 
-  // Persist read status across browser refreshes.
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(readIds)
-      );
-    } catch {
-      // Notifications remain usable if storage fails.
-    }
-  }, [readIds]);
-
   function markAsRead(id: string) {
-    setReadIds((current) =>
-      current.includes(id)
-        ? current
-        : [...current, id]
-    );
+    if (!sharedReadIds.includes(id)) {
+      updateReadIds([...sharedReadIds, id]);
+    }
   }
 
   function markAllAsRead() {
-    setReadIds((current) => [
-      ...new Set([
-        ...current,
-        ...notifications.map(
-          (notification) => notification.id
-        ),
-      ]),
+    updateReadIds([
+      ...sharedReadIds,
+      ...notifications.map(
+        (notification) => notification.id
+      ),
     ]);
   }
 

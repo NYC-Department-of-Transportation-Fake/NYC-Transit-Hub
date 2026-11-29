@@ -7,7 +7,8 @@
     "planTrip": "Plan a Trip",
     "favorites": "Favorites",
     "signIn": "Sign In",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "dashboard": "Dashboard"
   },
   "language": {
     "english": "English",
@@ -440,5 +441,24 @@
     "read": "Read",
     "unread": "Unread",
     "viewDetails": "View details"
+  },
+  "dashboard": {
+    "title": "Personal Dashboard",
+    "description": "Your personalized NYC subway travel overview.",
+    "welcome": "Welcome back!",
+    "welcomeDescription": "Stay connected to your favorite subway routes, stations, and service updates.",
+    "signInRequired": "Please sign in to access your personal dashboard.",
+    "demoNotice": "Demo mode: favorites and notification read status are stored in this browser, not in your personal account.",
+    "favoriteRoutes": "Favorite Routes",
+    "favoriteStations": "Favorite Stations",
+    "unreadNotifications": "Unread Notifications",
+    "favoritesError": "Unable to load your favorites.",
+    "noRoutes": "You have not saved any subway routes yet.",
+    "noStations": "You have not saved any stations yet.",
+    "manageFavorites": "Manage Favorites",
+    "browseStations": "Browse Stations",
+    "personalizedAlerts": "Personalized Service Alerts",
+    "viewAllAlerts": "View All Service Alerts",
+    "quickNavigation": "Quick Navigation"
   }
 }
