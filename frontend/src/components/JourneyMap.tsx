@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import {
@@ -47,6 +48,7 @@ function JourneyStationPopup({
   description,
   isDemo,
 }: JourneyStationPopupProps) {
+  const { t } = useTranslation();
   const canNavigate =
     !isDemo && station.id.trim() !== "" && !station.id.startsWith("demo-");
 
@@ -63,7 +65,7 @@ function JourneyStationPopup({
 
         {/* Station ID */}
         {canNavigate && (
-          <p className="!my-1 text-xs text-gray-500">Station {station.id}</p>
+          <p className="!my-1 text-xs text-gray-500">{t("journeyMap.stationId", { id: station.id })}</p>
         )}
 
         {/* Subway Line Badges */}
@@ -72,7 +74,7 @@ function JourneyStationPopup({
             {[...new Set(routeIds)].map((routeId) => (
               <span
                 key={routeId}
-                aria-label={`${routeId} train`}
+                aria-label={t("journeyMap.train", { route: routeId })}
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
                 style={{
                   backgroundColor: getRouteColor(routeId),
@@ -99,12 +101,12 @@ function JourneyStationPopup({
               to={`/stations/${encodeURIComponent(station.id)}`}
               className="block rounded-lg bg-purple-700 px-3 py-2.5 text-center text-xs font-semibold !text-white no-underline transition-colors hover:bg-purple-800 focus-visible:ring-2 focus-visible:ring-purple-400"
             >
-              View Station Details & Arrivals
+              {t("journeyMap.viewDetails")}
             </Link>
           </div>
         ) : (
           <p className="!mb-0 !mt-3 rounded-md bg-amber-50 p-2 text-xs text-amber-800">
-            Station details are unavailable for this preview.
+            {t("journeyMap.previewNotice")}
           </p>
         )}
       </div>
@@ -114,6 +116,7 @@ function JourneyStationPopup({
 
 // Automatically adjust map bounds and provide reset controls
 function JourneyMapControls({ journey }: JourneyMapProps) {
+  const { t } = useTranslation();
   const map = useMap();
 
   const coordinates = useMemo(
@@ -190,7 +193,7 @@ function JourneyMapControls({ journey }: JourneyMapProps) {
           onClick={handleResetView}
           className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 shadow-md hover:bg-gray-100 sm:text-sm"
         >
-          Reset View
+          {t("journeyMap.resetView")}
         </button>
       </div>
     </div>
@@ -198,6 +201,7 @@ function JourneyMapControls({ journey }: JourneyMapProps) {
 }
 
 export default function JourneyMap({ journey }: JourneyMapProps) {
+  const { t } = useTranslation();
   const center = getCoordinates(journey.from);
 
   // Identify mock journeys
@@ -224,11 +228,10 @@ export default function JourneyMap({ journey }: JourneyMapProps) {
   return (
     <section className="mt-6 min-w-0">
       {/* Map Title */}
-      <h3 className="text-base font-semibold sm:text-lg">Journey Map</h3>
+      <h3 className="text-base font-semibold sm:text-lg">{t("journeyMap.title")}</h3>
 
       <p className="mt-1 text-xs leading-relaxed text-gray-500 sm:text-sm">
-        Schematic connections between journey stations. Select a station to view
-        details.
+        {t("journeyMap.description")}
       </p>
 
       {/* Responsive Map Container */}
@@ -297,9 +300,9 @@ export default function JourneyMap({ journey }: JourneyMapProps) {
 
                   <JourneyStationPopup
                     station={station}
-                    title="Intermediate Stop"
+                    title={t("journeyMap.intermediate")}
                     routeIds={[leg.routeId]}
-                    description={`Continue on the ${leg.routeId} train.`}
+                    description={t("journeyMap.continueTrain", { route: leg.routeId })}
                     isDemo={isDemo}
                   />
                 </CircleMarker>
@@ -322,13 +325,13 @@ export default function JourneyMap({ journey }: JourneyMapProps) {
                   weight: 3,
                 }}
               >
-                <Tooltip direction="top">Transfer: {leg.from.name}</Tooltip>
+                <Tooltip direction="top">{t("journeyMap.transferTooltip", { name: leg.from.name })}</Tooltip>
 
                 <JourneyStationPopup
                   station={leg.from}
-                  title="Transfer Station"
+                  title={t("journeyMap.transfer")}
                   routeIds={[previousLeg.routeId, leg.routeId]}
-                  description={`Transfer from the ${previousLeg.routeId} train to the ${leg.routeId} train.`}
+                  description={t("journeyMap.transferInstruction", { from: previousLeg.routeId, to: leg.routeId })}
                   isDemo={isDemo}
                 />
               </CircleMarker>
@@ -347,16 +350,16 @@ export default function JourneyMap({ journey }: JourneyMapProps) {
               weight: 3,
             }}
           >
-            <Tooltip direction="top">Start: {journey.from.name}</Tooltip>
+            <Tooltip direction="top">{t("journeyMap.startTooltip", { name: journey.from.name })}</Tooltip>
 
             <JourneyStationPopup
               station={journey.from}
-              title="Starting Station"
+              title={t("journeyMap.start")}
               routeIds={firstLeg ? [firstLeg.routeId] : []}
               description={
                 firstLeg
-                  ? `Board the ${firstLeg.routeId} train here.`
-                  : "Start your journey here."
+                  ? t("journeyMap.boardTrain", { route: firstLeg.routeId })
+                  : t("journeyMap.startHere")
               }
               isDemo={isDemo}
             />
@@ -374,13 +377,13 @@ export default function JourneyMap({ journey }: JourneyMapProps) {
               weight: 3,
             }}
           >
-            <Tooltip direction="top">Destination: {journey.to.name}</Tooltip>
+            <Tooltip direction="top">{t("journeyMap.destinationTooltip", { name: journey.to.name })}</Tooltip>
 
             <JourneyStationPopup
               station={journey.to}
-              title="Destination Station"
+              title={t("journeyMap.destination")}
               routeIds={lastLeg ? [lastLeg.routeId] : []}
-              description="Arrive at your destination."
+              description={t("journeyMap.arrive")}
               isDemo={isDemo}
             />
           </CircleMarker>
@@ -393,35 +396,35 @@ export default function JourneyMap({ journey }: JourneyMapProps) {
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 shrink-0 rounded-full bg-green-500" />
 
-          <span>Starting Station</span>
+          <span>{t("journeyMap.start")}</span>
         </div>
 
         {/* Destination Station */}
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 shrink-0 rounded-full bg-red-500" />
 
-          <span>Destination Station</span>
+          <span>{t("journeyMap.destination")}</span>
         </div>
 
         {/* Transfer Station */}
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 shrink-0 rounded-full border-2 border-gray-900 bg-white" />
 
-          <span>Transfer Station</span>
+          <span>{t("journeyMap.transfer")}</span>
         </div>
 
         {/* Intermediate Stop */}
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 shrink-0 rounded-full border-2 border-gray-500 bg-white" />
 
-          <span>Intermediate Stop</span>
+          <span>{t("journeyMap.intermediate")}</span>
         </div>
       </div>
 
       {/* Dynamic Subway Line Legend */}
       <div className="mt-4 rounded-lg bg-slate-100 p-3">
         <p className="text-xs font-medium text-gray-600 sm:text-sm">
-          Subway Lines in This Journey
+          {t("journeyMap.subwayLines")}
         </p>
 
         <div className="mt-3 flex flex-wrap gap-3 sm:gap-4">
@@ -438,7 +441,7 @@ export default function JourneyMap({ journey }: JourneyMapProps) {
               </span>
 
               <span className="text-xs font-medium sm:text-sm">
-                {routeId} Train
+                {t("journeyMap.train", { route: routeId })}
               </span>
             </div>
           ))}

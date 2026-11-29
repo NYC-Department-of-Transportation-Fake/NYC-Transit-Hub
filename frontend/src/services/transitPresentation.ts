@@ -1,8 +1,10 @@
 import type { Arrival, FeedStatus } from "../types/transit";
+import i18n from "../i18n";
 
 // Format arrival time
 export function formatTime(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", {
+  const locale = i18n.language?.toLowerCase().startsWith("zh") ? "zh-CN" : "en-US";
+  return new Date(iso).toLocaleString(locale, {
     timeZone: "America/New_York",
     hour: "numeric",
     minute: "2-digit",
@@ -15,15 +17,18 @@ export function formatTime(iso: string): string {
 export function arrivalLabel(arrival: Arrival, nowMs: number): string {
   const time = arrival.arrivalTime ?? arrival.departureTime;
 
-  if (!time) return "Time unavailable";
+  if (!time) return i18n.t("transitPresentation.timeUnavailable", { defaultValue: "Time unavailable" });
 
   const remaining = Date.parse(time) - nowMs;
 
-  if (!Number.isFinite(remaining)) return "Time unavailable";
-  if (remaining < 0) return "Passed";
-  if (remaining < 60000) return "Due";
+  if (!Number.isFinite(remaining)) return i18n.t("transitPresentation.timeUnavailable", { defaultValue: "Time unavailable" });
+  if (remaining < 0) return i18n.t("transitPresentation.passed", { defaultValue: "Passed" });
+  if (remaining < 60000) return i18n.t("transitPresentation.due", { defaultValue: "Due" });
 
-  return `${Math.ceil(remaining / 60000)} min`;
+  return i18n.t("transitPresentation.minutes", {
+    count: Math.ceil(remaining / 60000),
+    defaultValue: "{{count}} min",
+  });
 }
 
 // Check whether feed data is stale

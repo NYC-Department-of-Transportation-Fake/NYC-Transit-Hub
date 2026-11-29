@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 
 import { Link, useNavigate } from "react-router";
@@ -22,6 +23,7 @@ import "leaflet/dist/leaflet.css";
 
 // Subway map page
 export default function MapPage() {
+  const { t } = useTranslation();
   const [routeId, setRouteId] = useState("");
 
   const navigate = useNavigate();
@@ -74,18 +76,21 @@ export default function MapPage() {
     <section className="app-page">
       {/* Shared Page Header */}
       <PageHeader
-        title="Subway Map"
-        description="Explore NYC subway stations, filter by line, and plan your next trip."
+        title={t("map.title")}
+        description={t("map.description")}
       >
         <p className="app-helper-text">
-          Select a station marker to view upcoming trains, plan a trip, or{" "}
-          <Link
-            to="/stations"
-            className="font-medium text-nyu underline underline-offset-2 hover:text-nyu-hover focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-nyu"
-          >
-            search the station list
-          </Link>
-          .
+          <Trans
+            i18nKey="map.instructions"
+            components={{
+              stationLink: (
+                <Link
+                  to="/stations"
+                  className="font-medium text-nyu underline underline-offset-2 hover:text-nyu-hover focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-nyu"
+                />
+              ),
+            }}
+          />
         </p>
       </PageHeader>
 
@@ -95,7 +100,7 @@ export default function MapPage() {
           {/* Subway Line Filter */}
           <div className="min-w-0 flex-1">
             <label htmlFor="map-route" className="app-label">
-              Filter by line
+              {t("map.filterByLine")}
             </label>
 
             <select
@@ -104,7 +109,7 @@ export default function MapPage() {
               onChange={(event) => setRouteId(event.target.value)}
               className="app-input mt-2 block sm:max-w-xs"
             >
-              <option value="">All lines</option>
+              <option value="">{t("map.allLines")}</option>
 
               {routes.data?.data.map((route) => (
                 <option key={route.id} value={route.id}>
@@ -122,7 +127,7 @@ export default function MapPage() {
               onClick={() => setRouteId("")}
               className="w-full sm:w-auto"
             >
-              Clear Filter
+              {t("map.clearFilter")}
             </Button>
           )}
         </div>
@@ -130,17 +135,17 @@ export default function MapPage() {
         {/* Route Filter Error */}
         {routes.isError && (
           <div role="alert" className="app-error-panel mt-4">
-            <p className="font-medium">Line filters unavailable.</p>
+            <p className="font-medium">{t("map.linesUnavailable")}</p>
 
             <Button
               variant="secondary"
               size="sm"
               loading={routes.isFetching}
-              loadingText="Retrying..."
+              loadingText={t("map.retrying")}
               onClick={() => void routes.refetch()}
               className="mt-3"
             >
-              Retry lines
+              {t("map.retryLines")}
             </Button>
           </div>
         )}
@@ -174,24 +179,24 @@ export default function MapPage() {
               />
             </svg>
 
-            <span>Loading stations...</span>
+            <span>{t("map.loadingStations")}</span>
           </div>
         )}
 
         {/* Station Error */}
         {stations.isError && (
           <div role="alert" className="app-error-panel mt-4">
-            <p className="font-medium">Unable to load stations.</p>
+            <p className="font-medium">{t("map.stationsUnavailable")}</p>
 
             <Button
               variant="secondary"
               size="sm"
               loading={stations.isFetching}
-              loadingText="Retrying..."
+              loadingText={t("map.retrying")}
               onClick={() => void stations.refetch()}
               className="mt-3"
             >
-              Try again
+              {t("common.retry")}
             </Button>
           </div>
         )}
@@ -201,16 +206,14 @@ export default function MapPage() {
           <div className="mt-4 border-t border-app-border pt-4">
             <div role="status" className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-nyu-light px-3 py-1.5 text-sm font-semibold text-nyu">
-                {stations.data.total}{" "}
-                {stations.data.total === 1 ? "station" : "stations"}
+                {t("map.stationCount", { count: stations.data.total })}
               </span>
 
               {routeId && <RouteBadgeGroup routeIds={[routeId]} size="sm" />}
             </div>
 
             <p className="app-helper-text mt-2">
-              Line coverage follows the regular schedule, not current service
-              conditions.
+              {t("map.scheduleNote")}
             </p>
           </div>
         )}
@@ -220,10 +223,10 @@ export default function MapPage() {
           !stations.isFetching &&
           !stations.isError && (
             <div className="app-info-panel mt-4">
-              <p className="font-medium">No stations found for this line.</p>
+              <p className="font-medium">{t("map.noStations")}</p>
 
               <p className="mt-1">
-                Select another subway line or clear the current filter.
+                {t("map.emptyHint")}
               </p>
             </div>
           )}
@@ -233,7 +236,7 @@ export default function MapPage() {
       <Card variant="default" padding="sm" className="mt-4 sm:mt-6">
         {/* Map Header */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="app-section-title">Interactive Map</h2>
+          <h2 className="app-section-title">{t("map.interactiveMap")}</h2>
 
           {/* Station Marker Legend */}
           <div className="flex items-center gap-2">
@@ -242,7 +245,7 @@ export default function MapPage() {
               className="h-3 w-3 rounded-full border-2 border-nyu bg-nyu"
             />
 
-            <span className="app-helper-text">Subway station</span>
+            <span className="app-helper-text">{t("map.stationLegend")}</span>
           </div>
         </div>
 
@@ -281,7 +284,7 @@ export default function MapPage() {
 
                     {/* Station ID */}
                     <p className="!my-1 text-xs text-app-muted">
-                      Station {station.id}
+                      {t("map.stationId", { id: station.id })}
                     </p>
 
                     {/* Shared Subway Line Badges */}
@@ -300,7 +303,7 @@ export default function MapPage() {
                         fullWidth
                         onClick={() => handleSetAsStart(station)}
                       >
-                        Set as Start
+                        {t("map.setStart")}
                       </Button>
 
                       {/* Set Destination Station */}
@@ -310,7 +313,7 @@ export default function MapPage() {
                         fullWidth
                         onClick={() => handleSetAsDestination(station)}
                       >
-                        Set as Destination
+                        {t("map.setDestination")}
                       </Button>
                     </div>
 
@@ -319,7 +322,7 @@ export default function MapPage() {
                       to={`/stations/${encodeURIComponent(station.id)}`}
                       className="mt-3 block rounded-sm text-center text-sm font-semibold !text-nyu underline underline-offset-2 hover:!text-nyu-hover focus-visible:outline-2 focus-visible:outline-nyu"
                     >
-                      View Station Details & Arrivals
+                      {t("map.viewDetails")}
                     </Link>
                   </div>
                 </Popup>
@@ -351,9 +354,7 @@ export default function MapPage() {
           </svg>
 
           <p className="app-helper-text">
-            Select any station on the map to view its subway lines, upcoming
-            trains, or use it as the starting point or destination of your
-            journey.
+            {t("map.usage")}
           </p>
         </div>
       </Card>

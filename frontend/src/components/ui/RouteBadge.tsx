@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import {
   getRouteColor,
   getRouteTextColor,
@@ -28,6 +30,7 @@ export default function RouteBadge({
   size = "md",
   className = "",
 }: RouteBadgeProps) {
+  const { t } = useTranslation();
   const normalizedRouteId = routeId.trim().toUpperCase();
 
   // Do not display an empty route badge
@@ -54,8 +57,8 @@ export default function RouteBadge({
   return (
     <span
       role="img"
-      aria-label={`${normalizedRouteId} train`}
-      title={`${normalizedRouteId} train`}
+      aria-label={t("sharedComponents.train", { route: normalizedRouteId })}
+      title={t("sharedComponents.train", { route: normalizedRouteId })}
       className={badgeClassName}
       style={{
         backgroundColor,
@@ -82,6 +85,7 @@ export function RouteBadgeGroup({
   maxVisible,
   className = "",
 }: RouteBadgeGroupProps) {
+  const { t } = useTranslation();
   // Normalize route IDs and remove duplicates
   const uniqueRouteIds = Array.from(
     new Set(
@@ -109,7 +113,7 @@ export function RouteBadgeGroup({
   return (
     <div
       role="group"
-      aria-label="Subway routes"
+      aria-label={t("sharedComponents.subwayRoutes")}
       className={`flex flex-wrap items-center gap-1.5 ${className}`}
     >
       {/* Visible subway route badges */}
@@ -121,8 +125,8 @@ export function RouteBadgeGroup({
       {remainingCount > 0 && (
         <span
           role="img"
-          aria-label={`Additional routes: ${hiddenRouteIds.join(", ")}`}
-          title={hiddenRouteIds.join(", ")}
+          aria-label={t("sharedComponents.additionalRoutes", { routes: hiddenRouteIds.join(", ") })}
+          title={t("sharedComponents.additionalRoutes", { routes: hiddenRouteIds.join(", ") })}
           className={[
             "inline-flex shrink-0 items-center",
             "justify-center rounded-full",

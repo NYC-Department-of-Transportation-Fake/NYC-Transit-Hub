@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 
 import Card from "./ui/Card";
 
@@ -18,18 +19,18 @@ const ROUTE_OPTIONS: {
 }[] = [
   {
     value: "fastest",
-    label: "Fastest Route",
-    description: "Minimize total travel time",
+    label: "routePreferences.fastest",
+    description: "routePreferences.fastestDescription",
   },
   {
     value: "fewestTransfers",
-    label: "Fewest Transfers",
-    description: "Minimize subway line changes",
+    label: "routePreferences.fewestTransfers",
+    description: "routePreferences.fewestTransfersDescription",
   },
   {
     value: "fewestStops",
-    label: "Fewest Stops",
-    description: "Minimize the number of stops",
+    label: "routePreferences.fewestStops",
+    description: "routePreferences.fewestStopsDescription",
   },
 ];
 
@@ -54,6 +55,7 @@ export default function RoutePreferences({
   onChange,
 }: RoutePreferencesProps) {
   // Generate unique accessibility IDs
+  const { t } = useTranslation();
   const componentId = useId();
 
   const headingId = `${componentId}-heading`;
@@ -70,7 +72,7 @@ export default function RoutePreferences({
       <Card variant="default" padding="md">
         {/* Section Title */}
         <h2 id={headingId} className="app-section-title">
-          Route Preferences
+          {t("routePreferences.title")}
         </h2>
 
         {/* Section Description */}
@@ -78,7 +80,7 @@ export default function RoutePreferences({
           id={descriptionId}
           className="mt-1 text-sm leading-relaxed text-app-muted"
         >
-          Choose how you would like to travel.
+          {t("routePreferences.description")}
         </p>
 
         {/* Route Optimization Options */}
@@ -86,7 +88,7 @@ export default function RoutePreferences({
           aria-describedby={`${descriptionId} ${noticeId}`}
           className="mt-4 min-w-0"
         >
-          <legend className="sr-only">Route optimization</legend>
+          <legend className="sr-only">{t("routePreferences.optimization")}</legend>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {ROUTE_OPTIONS.map((option) => {
@@ -131,7 +133,7 @@ export default function RoutePreferences({
                         isSelected ? "text-nyu" : "text-app-text"
                       }`}
                     >
-                      {option.label}
+                      {t(option.label)}
                     </span>
 
                     {/* Option Description */}
@@ -139,7 +141,7 @@ export default function RoutePreferences({
                       id={optionDescriptionId}
                       className="app-helper-text mt-1 block"
                     >
-                      {option.description}
+                      {t(option.description)}
                     </span>
                   </span>
                 </label>
@@ -181,7 +183,7 @@ export default function RoutePreferences({
                   preferences.accessibleOnly ? "text-nyu" : "text-app-text"
                 }`}
               >
-                Wheelchair-accessible route
+                {t("routePreferences.accessible")}
               </span>
 
               {/* Accessibility Description */}
@@ -189,7 +191,7 @@ export default function RoutePreferences({
                 id={`${accessibilityId}-description`}
                 className="app-helper-text mt-1 block"
               >
-                Request accessible stations and transfers.
+                {t("routePreferences.accessibleDescription")}
               </span>
             </span>
           </label>
@@ -224,9 +226,7 @@ export default function RoutePreferences({
               id={noticeId}
               className="min-w-0 text-xs leading-relaxed sm:text-sm"
             >
-              Preferences are saved for this search. Demo routes support local
-              ranking. Real route optimization and accessibility filtering
-              require backend integration.
+              {t("routePreferences.backendNotice")}
             </p>
           </div>
         </div>

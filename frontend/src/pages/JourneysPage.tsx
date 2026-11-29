@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useTranslation } from "react-i18next";
+
 import { useLocation, useNavigate } from "react-router";
 
 import { rankJourneys } from "../services/journeyRanking";
@@ -36,9 +38,9 @@ import type {
 
 // User-friendly preference labels
 const PREFERENCE_LABELS = {
-  fastest: "Fastest Route",
-  fewestTransfers: "Fewest Transfers",
-  fewestStops: "Fewest Stops",
+  fastest: "journeyPage.fastest",
+  fewestTransfers: "journeyPage.fewestTransfers",
+  fewestStops: "journeyPage.fewestStops",
 };
 
 // Form validation errors
@@ -70,6 +72,7 @@ function isValidNavigationStation(
 
 // Initialize journey planner and consume navigation state
 export default function JourneysPage() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -145,7 +148,7 @@ export default function JourneysPage() {
           className="h-5 w-5 animate-spin rounded-full border-2 border-purple-100 border-t-purple-700 motion-reduce:animate-none"
         />
 
-        <span>Preparing your journey...</span>
+        <span>{t("journeyPage.preparing")}</span>
       </div>
     );
   }
@@ -163,6 +166,7 @@ type JourneyPlannerProps = {
 };
 
 function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
+  const { t } = useTranslation();
   // Restore the merged or previously saved journey draft
   const [initialDraft] = useState<JourneyDraft>(
     () => initialJourneyDraft ?? loadJourneyDraft(),
@@ -379,20 +383,20 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
     // Validate starting station
     if (!selectedFromId) {
       errors.from = from.trim()
-        ? "Please select a starting station from the search results."
-        : "Please select a starting station.";
+        ? "journeyPage.selectFromResult"
+        : "journeyPage.selectFrom";
     }
 
     // Validate destination station
     if (!selectedToId) {
       errors.to = to.trim()
-        ? "Please select a destination station from the search results."
-        : "Please select a destination station.";
+        ? "journeyPage.selectToResult"
+        : "journeyPage.selectTo";
     }
 
     // Prevent identical starting and destination stations
     if (selectedFromId && selectedToId && selectedFromId === selectedToId) {
-      errors.to = "Starting and destination stations must be different.";
+      errors.to = "journeyPage.different";
     }
 
     return errors;
@@ -474,19 +478,18 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
     <div className="app-page">
       {/* Shared Page Header */}
       <PageHeader
-        title="Plan a Trip"
-        description="Find the best subway route for your journey."
+        title={t("journeyPage.title")}
+        description={t("journeyPage.description")}
       >
         <p className="app-helper-text">
-          Selected stations and preferences are saved temporarily in this
-          browser tab.
+          {t("journeyPage.saved")}
         </p>
       </PageHeader>
 
       <div className="space-y-4">
         {/* Journey Search Form */}
         <form
-          aria-label="Plan a subway trip"
+          aria-label={t("journeyPage.formLabel")}
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
@@ -500,11 +503,11 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
           {/* Starting Station */}
           <StationAutocomplete
             id="from"
-            label="From"
-            placeholder="Enter starting station"
+            label={t("journeyPage.from")}
+            placeholder={t("journeyPage.fromPlaceholder")}
             value={from}
             selectedStationId={selectedFromId}
-            error={formErrors.from}
+            error={formErrors.from ? t(formErrors.from) : undefined}
             onChange={handleFromChange}
             onSelect={handleFromSelect}
           />
@@ -512,22 +515,22 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
           {/* Shared Swap and Clear Buttons */}
           <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
             <Button variant="primary" size="sm" onClick={handleSwap}>
-              ⇅ Swap Stations
+              {t("journeyPage.swap")}
             </Button>
 
             <Button variant="secondary" size="sm" onClick={handleClear}>
-              Clear
+              {t("journeyPage.clear")}
             </Button>
           </div>
 
           {/* Destination Station */}
           <StationAutocomplete
             id="to"
-            label="To"
-            placeholder="Enter destination station"
+            label={t("journeyPage.to")}
+            placeholder={t("journeyPage.toPlaceholder")}
             value={to}
             selectedStationId={selectedToId}
-            error={formErrors.to}
+            error={formErrors.to ? t(formErrors.to) : undefined}
             onChange={handleToChange}
             onSelect={handleToSelect}
           />
@@ -547,9 +550,9 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
               fullWidth
               disabled={isSearching}
               loading={isSearching && !journeySearch.isDemo}
-              loadingText="Finding Route..."
+              loadingText={t("journeyPage.finding")}
             >
-              Find Route
+              {t("journeyPage.find")}
             </Button>
           </div>
         </form>
@@ -558,12 +561,11 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
         {import.meta.env.DEV && (
           <section className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-3 sm:p-5">
             <h2 className="text-sm font-semibold text-amber-900 sm:text-base">
-              Development Tools
+              {t("journeyPage.dev")}
             </h2>
 
             <p className="mt-1 text-xs leading-relaxed text-amber-800 sm:text-sm">
-              Test asynchronous route searches using mock data. These routes are
-              not real subway recommendations.
+              {t("journeyPage.devHelp")}
             </p>
 
             {/* Test Scenario */}
@@ -571,7 +573,7 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
               htmlFor="demo-scenario"
               className="mt-4 block text-sm font-medium text-amber-900"
             >
-              Test Scenario
+              {t("journeyPage.scenario")}
             </label>
 
             <select
@@ -583,11 +585,11 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
               disabled={isSearching}
               className="mt-2 w-full rounded-lg border border-amber-300 bg-white p-3 text-base text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:opacity-60"
             >
-              <option value="success">Success — Multiple Routes</option>
+              <option value="success">{t("journeyPage.success")}</option>
 
-              <option value="empty">Empty — No Routes Found</option>
+              <option value="empty">{t("journeyPage.empty")}</option>
 
-              <option value="error">Error — Request Failed</option>
+              <option value="error">{t("journeyPage.error")}</option>
             </select>
 
             {/* Shared Run Demo Search Button */}
@@ -598,9 +600,9 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
               onClick={handleDemoSearch}
               disabled={isSearching}
               loading={isSearching && journeySearch.isDemo}
-              loadingText="Running Demo Search..."
+              loadingText={t("journeyPage.runningDemo")}
             >
-              Run Demo Search
+              {t("journeyPage.runDemo")}
             </Button>
 
             {/* Shared Clear Demo Results Button */}
@@ -611,7 +613,7 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
                 className="mt-2 underline"
                 onClick={clearSearchResults}
               >
-                Clear Demo Results
+                {t("journeyPage.clearDemo")}
               </Button>
             )}
           </section>
@@ -620,8 +622,7 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
         {/* Demo Result Warning */}
         {journeySearch.isDemo && journeySearch.status !== "idle" && (
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800 sm:text-sm">
-            Demo Mode: This search uses fixed mock stations and routes. Results
-            do not represent the real stations selected above.
+            {t("journeyPage.demoWarning")}
           </div>
         )}
 
@@ -651,22 +652,21 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
 
         {/* Successful Journey Search */}
         {journeySearch.status === "success" && (
-          <section aria-label="Journey search results">
+          <section aria-label={t("journeyPage.resultsLabel")}>
             {/* Search Summary */}
             <div
               role="status"
               className="mt-4 rounded-lg border border-nyu-border bg-nyu-light p-3 text-sm text-nyu"
             >
-              <h2 className="font-semibold text-nyu">Search Results</h2>
+              <h2 className="font-semibold text-nyu">{t("journeyPage.results")}</h2>
 
               <p className="mt-2">
-                Ranking Preference:{" "}
-                {PREFERENCE_LABELS[preferences.optimization]}
+                {t("journeyPage.ranking")} {" "}
+                {t(PREFERENCE_LABELS[preferences.optimization])}
               </p>
 
               <p className="mt-1">
-                {rankedJourneys.length} candidate{" "}
-                {rankedJourneys.length === 1 ? "route" : "routes"} found.
+                {t("journeyPage.count", { count: rankedJourneys.length })}
               </p>
             </div>
 

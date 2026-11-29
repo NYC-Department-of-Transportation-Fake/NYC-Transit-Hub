@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import type { JourneyResult, JourneyStation } from "../types/journey";
@@ -49,6 +50,7 @@ function StationLink({
   emphasized = false,
   isDemo,
 }: StationLinkProps) {
+  const { t } = useTranslation();
   const textClass = emphasized
     ? "text-sm font-semibold sm:text-base"
     : "text-xs sm:text-sm";
@@ -71,7 +73,7 @@ function StationLink({
     <Link
       to={`/stations/${encodeURIComponent(station.id)}`}
       className={`break-words text-nyu underline underline-offset-2 hover:text-nyu-hover focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-nyu ${textClass}`}
-      aria-label={`View station details and arrivals for ${station.name}`}
+      aria-label={t("routeResults.stationLink", { name: station.name })}
     >
       {station.name}
     </Link>
@@ -81,6 +83,7 @@ function StationLink({
 // Journey results component
 export default function RouteResults({ from, to, journey }: RouteResultsProps) {
   // Generate unique accessibility IDs
+  const { t } = useTranslation();
   const componentId = useId();
 
   const headingId = `${componentId}-heading`;
@@ -96,13 +99,13 @@ export default function RouteResults({ from, to, journey }: RouteResultsProps) {
       <Card variant="default" padding="lg">
         {/* Section Title */}
         <h2 id={headingId} className="app-section-title">
-          Route Results
+          {t("routeResults.title")}
         </h2>
 
         {/* Starting and Destination Stations */}
         <div className="mt-4 space-y-2 break-words text-sm text-app-text sm:space-y-3 sm:text-base">
           <p>
-            <strong>From:</strong>{" "}
+            <strong>{t("routeResults.from")}</strong>{" "}
             {journey ? (
               <StationLink station={journey.from} emphasized isDemo={isDemo} />
             ) : (
@@ -111,7 +114,7 @@ export default function RouteResults({ from, to, journey }: RouteResultsProps) {
           </p>
 
           <p>
-            <strong>To:</strong>{" "}
+            <strong>{t("routeResults.to")}</strong>{" "}
             {journey ? (
               <StationLink station={journey.to} emphasized isDemo={isDemo} />
             ) : (
@@ -123,27 +126,27 @@ export default function RouteResults({ from, to, journey }: RouteResultsProps) {
         {/* No Route Data */}
         {!journey ? (
           <div role="status" className="app-info-panel mt-4">
-            Route details will appear here once route planning is connected.
+            {t("routeResults.noData")}
           </div>
         ) : (
           <div className="mt-5 sm:mt-6">
             {/* Journey Overview */}
             <div
               role="group"
-              aria-label="Journey overview"
+              aria-label={t("routeResults.overview")}
               className="grid grid-cols-3 gap-2 sm:gap-4"
             >
               {/* Estimated Duration */}
               <JourneyStatistic
-                label="Duration"
-                value={`${journey.totalDurationMinutes} min`}
+                label={t("routeResults.duration")}
+                value={t("routeResults.minutes", { count: journey.totalDurationMinutes })}
               />
 
               {/* Total Stops */}
-              <JourneyStatistic label="Stops" value={journey.totalStops} />
+              <JourneyStatistic label={t("routeResults.stops")} value={journey.totalStops} />
 
               {/* Total Transfers */}
-              <JourneyStatistic label="Transfers" value={journey.transfers} />
+              <JourneyStatistic label={t("routeResults.transfers")} value={journey.transfers} />
             </div>
 
             {/* Journey Map */}
@@ -155,19 +158,17 @@ export default function RouteResults({ from, to, journey }: RouteResultsProps) {
               className="mt-6 min-w-0"
             >
               <h3 id={detailsHeadingId} className="app-section-title">
-                Journey Details
+                {t("routeResults.details")}
               </h3>
 
               {/* Station Navigation Information */}
               {!isDemo ? (
                 <p className="app-helper-text mt-1">
-                  Select a station name to view station details and live arrival
-                  information.
+                  {t("routeResults.stationHint")}
                 </p>
               ) : (
                 <div className="app-warning-panel mt-3">
-                  Demo stations are for UI testing only. Station detail links
-                  are unavailable.
+                  {t("routeResults.demoHint")}
                 </div>
               )}
 
@@ -204,7 +205,7 @@ export default function RouteResults({ from, to, journey }: RouteResultsProps) {
                             <path d="m7 13-4 4 4 4" />
                           </svg>
 
-                          <span className="font-medium">Transfer to</span>
+                          <span className="font-medium">{t("routeResults.transferTo")}</span>
 
                           {/* Shared Transfer Route Badge */}
                           <RouteBadge
@@ -213,7 +214,7 @@ export default function RouteResults({ from, to, journey }: RouteResultsProps) {
                             className="h-7 min-w-7"
                           />
 
-                          <span>train at</span>
+                          <span>{t("routeResults.trainAt")}</span>
 
                           <StationLink
                             station={leg.from}
@@ -236,23 +237,23 @@ export default function RouteResults({ from, to, journey }: RouteResultsProps) {
 
                           <div className="min-w-0 flex-1">
                             <h4 className="break-words text-sm font-semibold text-app-text sm:text-base">
-                              Take the {leg.routeId} train
+                              {t("routeResults.takeTrain", { route: leg.routeId })}
                             </h4>
 
                             <p className="app-helper-text mt-1">
-                              {leg.durationMinutes} min
+                              {t("routeResults.minutes", { count: leg.durationMinutes })}
                             </p>
                           </div>
 
                           {/* Journey Step Number */}
                           <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-app-muted">
-                            Step {index + 1}
+                            {t("routeResults.step", { number: index + 1 })}
                           </span>
                         </div>
 
                         {/* Station List */}
                         <ol
-                          aria-label={`Stations on the ${leg.routeId} train`}
+                          aria-label={t("routeResults.stationsOnTrain", { route: leg.routeId })}
                           className="ml-2 mt-4 list-none border-l-4 pl-3 sm:ml-4 sm:pl-5"
                           style={{
                             borderColor: routeColor,
@@ -277,8 +278,8 @@ export default function RouteResults({ from, to, journey }: RouteResultsProps) {
 
                             <p className="app-helper-text mt-1">
                               {isFirstLeg
-                                ? "Board the train"
-                                : "Board connecting train"}
+                                ? t("routeResults.board")
+                                : t("routeResults.boardConnecting")}
                             </p>
                           </li>
 
@@ -335,8 +336,8 @@ export default function RouteResults({ from, to, journey }: RouteResultsProps) {
                               }`}
                             >
                               {isLastLeg
-                                ? "Arrive at destination"
-                                : "Transfer to another line"}
+                                ? t("routeResults.arrive")
+                                : t("routeResults.transferAnother")}
                             </p>
                           </li>
                         </ol>
