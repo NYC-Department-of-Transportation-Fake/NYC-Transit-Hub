@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
 
@@ -61,10 +62,12 @@ export default function JourneySearchStatus({
   onRetry,
   onCancel,
 }: JourneySearchStatusProps) {
+  const { t, i18n } = useTranslation();
+  const chinese = i18n.language.toLowerCase().startsWith("zh");
   // Loading state
   if (status === "loading") {
     return (
-      <section aria-label="Journey search in progress" className="mt-6 min-w-0">
+      <section aria-label={t("journeyStatus.loadingLabel")} className="mt-6 min-w-0">
         <Card variant="default" padding="lg">
           {/* Loading Information */}
           <div
@@ -78,11 +81,11 @@ export default function JourneySearchStatus({
             />
 
             <h3 className="mt-4 text-lg font-semibold text-app-text">
-              Finding your route...
+              {t("journeyStatus.loadingTitle")}
             </h3>
 
             <p className="app-helper-text mt-2 max-w-md">
-              Searching available subway journeys based on your preferences.
+              {t("journeyStatus.loadingDescription")}
             </p>
           </div>
 
@@ -100,7 +103,7 @@ export default function JourneySearchStatus({
               onClick={onCancel}
               className="mt-4"
             >
-              Cancel Search
+              {t("journeyStatus.cancelSearch")}
             </Button>
           )}
         </Card>
@@ -111,7 +114,7 @@ export default function JourneySearchStatus({
   // Error state
   if (status === "error") {
     return (
-      <section aria-label="Journey search error" className="mt-6 min-w-0">
+      <section aria-label={t("journeyStatus.errorLabel")} className="mt-6 min-w-0">
         <Card
           variant="outlined"
           padding="lg"
@@ -147,11 +150,15 @@ export default function JourneySearchStatus({
             </div>
 
             <h3 className="mt-4 text-lg font-semibold text-red-900">
-              Unable to Find Routes
+              {t("journeyStatus.errorTitle")}
             </h3>
 
             <p className="mt-2 max-w-lg break-words text-sm leading-relaxed text-red-800">
-              {message || "Something went wrong while searching for routes."}
+              {message?.trim() === "Route planning is not connected yet."
+                ? t("journeyStatus.notConnected")
+                : chinese
+                  ? t("journeyStatus.errorDescription")
+                  : message || t("journeyStatus.errorDescription")}
             </p>
           </div>
 
@@ -182,7 +189,7 @@ export default function JourneySearchStatus({
                 </svg>
               }
             >
-              Try Again
+              {t("journeyStatus.retry")}
             </Button>
           )}
         </Card>
@@ -193,7 +200,7 @@ export default function JourneySearchStatus({
   // Empty result state
   if (status === "empty") {
     return (
-      <section aria-label="No available journeys" className="mt-6 min-w-0">
+      <section aria-label={t("journeyStatus.emptyLabel")} className="mt-6 min-w-0">
         <Card variant="default" padding="lg">
           {/* Empty Result Information */}
           <div
@@ -227,25 +234,24 @@ export default function JourneySearchStatus({
             </div>
 
             <h3 className="mt-4 text-lg font-semibold text-app-text">
-              No Routes Found
+              {t("journeyStatus.emptyTitle")}
             </h3>
 
             <p className="app-helper-text mt-2 max-w-md break-words">
-              {message ||
-                "No available routes were returned for your selected stations and preferences."}
+              {chinese ? t("journeyStatus.emptyDescription") : message || t("journeyStatus.emptyDescription")}
             </p>
           </div>
 
           {/* Alternative Search Suggestions */}
           <div className="mt-2 rounded-lg border border-app-border bg-slate-50 p-4">
-            <p className="text-sm font-semibold text-app-text">You can try:</p>
+            <p className="text-sm font-semibold text-app-text">{t("journeyStatus.suggestions")}</p>
 
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-app-muted">
-              <li>Selecting a different starting station.</li>
+              <li>{t("journeyStatus.differentStart")}</li>
 
-              <li>Selecting a different destination.</li>
+              <li>{t("journeyStatus.differentDestination")}</li>
 
-              <li>Changing your route optimization preference.</li>
+              <li>{t("journeyStatus.changePreference")}</li>
             </ul>
           </div>
 
@@ -258,7 +264,7 @@ export default function JourneySearchStatus({
               onClick={onRetry}
               className="mt-4"
             >
-              Search Again
+              {t("journeyStatus.searchAgain")}
             </Button>
           )}
         </Card>
@@ -268,7 +274,7 @@ export default function JourneySearchStatus({
 
   // Cancelled request state
   return (
-    <section aria-label="Journey search cancelled" className="mt-6 min-w-0">
+    <section aria-label={t("journeyStatus.cancelledLabel")} className="mt-6 min-w-0">
       <Card variant="default" padding="lg">
         {/* Cancelled Search Information */}
         <div
@@ -300,12 +306,11 @@ export default function JourneySearchStatus({
           </div>
 
           <h3 className="mt-4 text-lg font-semibold text-app-text">
-            Search Cancelled
+            {t("journeyStatus.cancelledTitle")}
           </h3>
 
           <p className="app-helper-text mt-2 max-w-md break-words">
-            {message ||
-              "Your route search was cancelled. Your selected stations and preferences have been preserved."}
+            {chinese ? t("journeyStatus.cancelledDescription") : message || t("journeyStatus.cancelledDescription")}
           </p>
         </div>
 
@@ -333,7 +338,7 @@ export default function JourneySearchStatus({
             </svg>
 
             <p>
-              You can restart your search without selecting your stations again.
+              {t("journeyStatus.restartNotice")}
             </p>
           </div>
         </div>
@@ -347,7 +352,7 @@ export default function JourneySearchStatus({
             onClick={onRetry}
             className="mt-4"
           >
-            Search Again
+            {t("journeyStatus.searchAgain")}
           </Button>
         )}
       </Card>

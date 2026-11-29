@@ -108,10 +108,11 @@ function NavigationIcon({ name }: { name: NavigationIconName }) {
 
 // Application brand
 function AppBrand() {
+  const { t } = useTranslation();
   return (
     <Link
       to="/"
-      aria-label="NYC Transit Hub — Home"
+      aria-label={t("brand.homeLabel")}
       className="inline-flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nyu focus-visible:ring-offset-2"
     >
       {/* Brand Icon */}
@@ -147,11 +148,11 @@ function AppBrand() {
       {/* Brand Information */}
       <span className="min-w-0">
         <span className="block text-xl font-bold tracking-tight text-nyu sm:text-2xl">
-          NYC Transit Hub
+          {t("brand.title")}
         </span>
 
         <span className="mt-0.5 block text-xs leading-relaxed text-app-muted sm:text-sm">
-          Your guide to New York City transit
+          {t("brand.subtitle")}
         </span>
       </span>
     </Link>
@@ -164,7 +165,7 @@ function NavigationBar() {
 
   return (
     <nav
-      aria-label="Main navigation"
+      aria-label={t("accessibility.mainNavigation")}
       className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center"
     >
       {NAV_ITEMS.map((item) => (
@@ -202,6 +203,7 @@ function AccountControls({
   onSignOut,
   signingOut,
 }: AccountControlsProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center gap-2 sm:justify-end sm:gap-3">
       {/* Language Switcher */}
@@ -215,17 +217,17 @@ function AccountControls({
               aria-hidden="true"
               className="h-2 w-2 rounded-full bg-app-success"
             />
-            Signed in
+            {t("auth.signedIn")}
           </span>
 
           <Button
             variant="secondary"
             size="sm"
             loading={signingOut}
-            loadingText="Signing out..."
+            loadingText={t("auth.signingOut")}
             onClick={() => void onSignOut()}
           >
-            Sign out
+            {t("auth.signOut")}
           </Button>
         </div>
       ) : (
@@ -235,7 +237,7 @@ function AccountControls({
             isActive ? "app-btn-primary" : "app-btn-outline"
           }
         >
-          Sign in
+          {t("auth.signIn")}
         </NavLink>
       )}
     </div>
@@ -250,6 +252,7 @@ type LoginPageProps = {
 
 // Login page
 function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
@@ -283,14 +286,14 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
       });
 
       if (response.status === 401) {
-        setErrorMessage("The email or password is incorrect.");
+        setErrorMessage("auth.errors.invalidCredentials");
 
         return;
       }
 
       if (!response.ok || (await response.json()).signedIn !== true) {
         setErrorMessage(
-          "Could not complete sign-in. Check the connection to the backend.",
+          "auth.errors.signInFailed",
         );
 
         return;
@@ -300,7 +303,7 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
 
       onSignedIn();
     } catch {
-      setErrorMessage("Could not reach the sign-in service.");
+      setErrorMessage("auth.errors.signInUnavailable");
     } finally {
       setIsSubmitting(false);
     }
@@ -310,7 +313,7 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
     <section className="app-page">
       <div className="mx-auto w-full max-w-md">
         {/* Login Page Header */}
-        <PageHeader title="Sign in" description="Sign in to NYC Transit Hub." />
+        <PageHeader title={t("auth.signIn")} description={t("auth.description")} />
 
         {signedIn ? (
           <Card variant="default" padding="lg">
@@ -337,14 +340,14 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
                 </svg>
               </div>
 
-              <h2 className="app-section-title mt-4">You're signed in!</h2>
+              <h2 className="app-section-title mt-4">{t("auth.successTitle")} </h2>
 
               <p className="app-helper-text mt-2">
-                You are signed in to NYC Transit Hub.
+                {t("auth.successDescription")}
               </p>
 
               <Link to="/" className="app-btn-primary mt-5 w-full">
-                Back to Map
+                {t("common.backToMap")}
               </Link>
             </div>
           </Card>
@@ -355,7 +358,7 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
               {/* Email Address */}
               <div>
                 <label htmlFor="login-email" className="app-label">
-                  Email address
+                  {t("auth.email")}
                 </label>
 
                 <input
@@ -365,7 +368,7 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
                   autoComplete="username"
                   required
                   disabled={isSubmitting}
-                  placeholder="Enter your email address"
+                  placeholder={t("auth.emailPlaceholder")}
                   className="app-input mt-2"
                 />
               </div>
@@ -373,7 +376,7 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
               {/* Password */}
               <div>
                 <label htmlFor="login-password" className="app-label">
-                  Password
+                  {t("auth.password")}
                 </label>
 
                 <input
@@ -383,7 +386,7 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
                   autoComplete="current-password"
                   required
                   disabled={isSubmitting}
-                  placeholder="Enter your password"
+                  placeholder={t("auth.passwordPlaceholder")}
                   className="app-input mt-2"
                 />
               </div>
@@ -391,7 +394,7 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
               {/* Authentication Error */}
               {errorMessage && (
                 <div role="alert" className="app-error-panel break-words">
-                  {errorMessage}
+                  {t(errorMessage)}
                 </div>
               )}
 
@@ -402,9 +405,9 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
                 size="md"
                 fullWidth
                 loading={isSubmitting}
-                loadingText="Signing in..."
+                loadingText={t("auth.signingIn")}
               >
-                Sign in
+                {t("auth.signIn")}
               </Button>
             </form>
           </Card>
@@ -417,7 +420,7 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
               to="/"
               className="text-sm font-medium text-nyu underline underline-offset-2 hover:text-nyu-hover"
             >
-              Back to Map
+              {t("common.backToMap")}
             </Link>
           </div>
         )}
@@ -428,6 +431,7 @@ function LoginPage({ signedIn, onSignedIn }: LoginPageProps) {
 
 // Page not found
 function NotFoundPage() {
+  const { t } = useTranslation();
   return (
     <section
       aria-labelledby="not-found-title"
@@ -456,22 +460,22 @@ function NotFoundPage() {
         </svg>
       </div>
 
-      <p className="mt-5 text-sm font-semibold text-nyu">ERROR 404</p>
+      <p className="mt-5 text-sm font-semibold text-nyu">{t("notFound.errorCode")} </p>
 
       <h1
         id="not-found-title"
         className="mt-2 text-2xl font-bold text-app-text sm:text-3xl"
       >
-        Page not found
+        {t("notFound.title")}
       </h1>
 
       <p className="mt-3 max-w-md text-sm leading-relaxed text-app-muted sm:text-base">
-        The page you are looking for does not exist or may have been moved.
+        {t("notFound.description")}
       </p>
 
       <Link to="/" className="app-btn-primary mt-6">
         <NavigationIcon name="map" />
-        Back to Map
+        {t("common.backToMap")}
       </Link>
     </section>
   );
@@ -479,6 +483,7 @@ function NotFoundPage() {
 
 // Main application
 export default function App() {
+  const { t } = useTranslation();
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
   const [signingOut, setSigningOut] = useState(false);
@@ -547,9 +552,9 @@ export default function App() {
         return;
       }
 
-      setAuthError("Sign-out failed. Please try again.");
+      setAuthError("auth.errors.signOutFailed");
     } catch {
-      setAuthError("Could not reach the sign-out service. Please try again.");
+      setAuthError("auth.errors.signOutUnavailable");
     } finally {
       setSigningOut(false);
     }
@@ -563,7 +568,7 @@ export default function App() {
           href="#main-content"
           className="sr-only z-[2000] rounded-lg bg-nyu px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:outline-none focus:ring-2 focus:ring-nyu"
         >
-          Skip to main content
+          {t("accessibility.skipToContent")}
         </a>
 
         {/* Global Header */}
@@ -586,7 +591,7 @@ export default function App() {
             {/* Authentication Error */}
             {authError && (
               <div role="alert" className="app-error-panel mt-3 break-words">
-                {authError}
+                {t(authError)}
               </div>
             )}
           </div>

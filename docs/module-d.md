@@ -39,6 +39,8 @@ Implemented:
 - Verified language switching in both directions.
 - Verified language preference persistence after refreshing.
 - Successfully passed the frontend production build.
+- Expanded multilingual support across existing major frontend pages.
+- See the Full Multilingual Support section for implementation and testing details.
 
 ### 2.3 Firestore User Data Storage
 
@@ -399,7 +401,8 @@ The Maven test command completed successfully.
 - [ ] Notification read status persistence
 - [ ] Real account isolation testing
 - [ ] Account-level language preference synchronization
-- [ ] Full multilingual coverage across all modules
+- [x] Bilingual implementation across existing major frontend pages
+- [ ] Complete multilingual regression testing and future module integration
 
 
 ## 10. Pending Development
@@ -408,14 +411,14 @@ The Maven test command completed successfully.
 - Google sign-in
 - Firebase runtime configuration
 - Frontend authentication integration
-- Favorites frontend functionality
+- Live Firebase-backed Favorites integration
 - Personal dashboard
 - In-app notification frontend functionality
 - Account-level language preference synchronization
 - Station and route identifier validation
 - Notification identifier validation
 - Database timestamps
-- Integration of translations from Modules A, B and C
+- Maintain bilingual support for future Modules A, B and C updates
 - Firestore security configuration and verification
 
 ## 11. Known Issues and Limitations
@@ -563,3 +566,186 @@ Passed:
 - Verify live Firestore persistence.
 - Verify account isolation.
 - Add dedicated automated Favorites tests.
+
+---
+
+## Full Multilingual Support (完善中英文双语支持)
+
+### Implementation Status
+
+Comprehensive English and Simplified Chinese interface
+support has been implemented across the existing major
+frontend pages.
+
+The implementation extends the existing i18next and
+react-i18next configuration without adding another
+translation framework.
+
+### Implemented Features
+
+- Bilingual global website title and subtitle.
+- Bilingual navigation and authentication controls.
+- Bilingual sign-in page, validation messages and errors.
+- Subway Map page translations.
+- Station search, filters and search result translations.
+- Station details and live arrival interface translations.
+- Localized arrival countdowns and time formatting.
+- Journey planner and station autocomplete translations.
+- Route preferences and accessibility preference translations.
+- Candidate route options and ranking label translations.
+- Detailed journey and transfer instruction translations.
+- Journey map legends, controls, tooltips and station popups.
+- Journey loading, error, empty and cancelled states.
+- Service notices and accessibility facility interface translations.
+- Equipment status and facility type translations for recognized values.
+- Bilingual Favorites interface and default button labels.
+- Localized subway route badge tooltips and accessibility labels.
+- Language switching without requiring a page reload.
+- Existing localStorage language preference persistence.
+
+### Translation Architecture
+
+The existing translation system is reused:
+
+- i18next
+- react-i18next
+- frontend/src/i18n.ts
+- frontend/src/locales/en.json
+- frontend/src/locales/zh.json
+- frontend/src/components/LanguageSwitcher.tsx
+
+English remains the default and fallback language.
+
+Application-generated interface text is translated using
+translation keys and language-aware presentation functions.
+
+Dynamic values such as route counts, station identifiers,
+arrival countdowns and journey durations use interpolation
+and pluralization where appropriate.
+
+Existing transit algorithms, API connections, route-ranking
+logic and authentication behavior are preserved.
+
+New York local time is retained for transit time formatting.
+
+### Modified Frontend Files
+
+Pages and application:
+
+- frontend/src/App.tsx
+- frontend/src/pages/MapPage.tsx
+- frontend/src/pages/StationsPage.tsx
+- frontend/src/pages/StationDetailPage.tsx
+- frontend/src/pages/JourneysPage.tsx
+- frontend/src/pages/ServiceStatusPage.tsx
+
+Components:
+
+- frontend/src/components/FavoriteButton.tsx
+- frontend/src/components/JourneyMap.tsx
+- frontend/src/components/JourneySearchStatus.tsx
+- frontend/src/components/RouteOptions.tsx
+- frontend/src/components/RoutePreferences.tsx
+- frontend/src/components/RouteResults.tsx
+- frontend/src/components/StationAutocomplete.tsx
+- frontend/src/components/ui/RouteBadge.tsx
+
+Presentation utilities:
+
+- frontend/src/services/transitPresentation.ts
+
+Translation dictionaries:
+
+- frontend/src/locales/en.json
+- frontend/src/locales/zh.json
+
+Total modified frontend files: 17.
+
+### Technical Verification
+
+| Verification | Result |
+| --- | --- |
+| TypeScript compilation | Passed |
+| Vite production build | Passed |
+| Translation dictionary comparison | No missing translation counterparts identified after pluralization review |
+| Shared component review | Completed |
+| Targeted hardcoded interface attribute search | No matches |
+| Full frontend ESLint | 4 errors, 0 warnings |
+| Full frontend automated tests | 3 passed, 1 failed |
+
+The translation dictionary comparison accounts for
+English and Chinese pluralization differences.
+
+The targeted source search inspected common hardcoded
+interface attributes, including aria-label, placeholder,
+loadingText, title and description. It was not an
+exhaustive static analysis of every possible string.
+
+### Manual Verification
+
+Major interface sections were manually reviewed in Chrome
+during implementation.
+
+Verified or observed during development:
+
+- Global header and sign-in interface translations.
+- Subway Map page rendering and translations.
+- Stations page and Station Details page rendering.
+- Successful demonstration journey search.
+- Translated candidate route options.
+- Translated journey details and transfer instructions.
+- Translated journey backend-not-connected error.
+- Service and Accessibility page rendering.
+
+The complete final manual regression checklist was not
+independently recorded item by item.
+
+Live arrival translations remain dependent on the
+availability of live transit data.
+
+### Known Issues and Limitations
+
+- The production build completed successfully.
+- Vite reported a non-blocking bundle-size warning because
+  the generated JavaScript bundle was 655.54 kB.
+- Full frontend ESLint reported four errors, matching
+  the previously reported error count.
+- Two observed ESLint errors involve existing React state
+  updates inside useEffect in JourneysPage.tsx.
+- The remaining lint errors were not individually compared
+  against an independently reproduced baseline.
+- Automated frontend tests reported three passes and one
+  failure, consistent with the previous reported results.
+- tests/transit.test.ts fails with ERR_MODULE_NOT_FOUND
+  involving the apiClient import from transit.ts.
+- The full automated test suite is therefore not passing.
+- Real journey planning remains dependent on backend
+  integration. Development demo searches remain available.
+- Official station names, external geographic map labels
+  and live MTA announcements are intentionally preserved.
+- Unrecognized API-provided status values may remain in
+  their original language.
+- Some unrecognized technical errors use general localized
+  guidance rather than translated diagnostic details.
+- Third-party map controls may retain their default labels.
+- Live Firebase authentication and Firestore persistence
+  remain pending.
+- Account-level language preference synchronization
+  remains pending.
+
+### Future Work
+
+- Maintain matching English and Chinese translation keys
+  when adding new interface functionality.
+- Add dedicated automated multilingual regression tests.
+- Review third-party map accessibility labels.
+- Expand translations for recognized external status values
+  where appropriate.
+- Integrate account-level language preferences after
+  Firebase authentication becomes available.
+- Recheck multilingual behavior after real journey backend
+  integration is completed.
+
+### Development Branch
+
+feature/full-multilingual-support

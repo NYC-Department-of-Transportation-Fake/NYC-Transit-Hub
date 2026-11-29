@@ -17,7 +17,7 @@ import { RouteBadgeGroup } from "../components/ui/RouteBadge";
 // Station search page
 export default function StationsPage() {
   const [params, setParams] = useSearchParams();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const chinese = i18n.language.toLowerCase().startsWith("zh");
   const { isFavorite, toggleFavorite, loading, error, demoMode } = useFavorites();
 
@@ -79,8 +79,8 @@ export default function StationsPage() {
     <section className="app-page">
       {/* Shared Page Header */}
       <PageHeader
-        title="Find a Station"
-        description="Search NYC subway stations by name or line, then check upcoming trains and station details."
+        title={t("stations.title")}
+        description={t("stations.description")}
       />
 
       {!demoMode && (
@@ -108,13 +108,13 @@ export default function StationsPage() {
         <form
           key={params.toString()}
           onSubmit={handleSearch}
-          aria-label="Search subway stations"
+          aria-label={t("stations.searchLabel")}
           className="flex flex-col gap-4 lg:flex-row lg:items-end"
         >
           {/* Station Name Search */}
           <div className="min-w-0 flex-1">
             <label htmlFor="station-search" className="app-label">
-              Station name
+              {t("stations.name")}
             </label>
 
             <input
@@ -122,7 +122,7 @@ export default function StationsPage() {
               name="query"
               type="search"
               defaultValue={query}
-              placeholder="e.g. Times Sq"
+              placeholder={t("stations.placeholder")}
               className="app-input mt-2 block"
             />
           </div>
@@ -130,7 +130,7 @@ export default function StationsPage() {
           {/* Subway Line Filter */}
           <div className="min-w-0 lg:w-64">
             <label htmlFor="station-line" className="app-label">
-              Subway line
+              {t("stations.line")}
             </label>
 
             <select
@@ -139,7 +139,7 @@ export default function StationsPage() {
               defaultValue={routeId}
               className="app-input mt-2 block"
             >
-              <option value="">All lines</option>
+              <option value="">{t("stations.allLines")}</option>
 
               {/* Preserve unavailable selected route */}
               {selectedRouteUnavailable && (
@@ -181,7 +181,7 @@ export default function StationsPage() {
                 </svg>
               }
             >
-              Search
+              {t("stations.search")}
             </Button>
 
             {/* Clear Search Link */}
@@ -194,7 +194,7 @@ export default function StationsPage() {
               }}
               className="app-btn-secondary"
             >
-              Clear
+              {t("stations.clear")}
             </Link>
           </div>
         </form>
@@ -202,17 +202,17 @@ export default function StationsPage() {
         {/* Route Filter Error */}
         {routes.isError && (
           <div role="alert" className="app-error-panel mt-4">
-            <p className="font-medium">Line filters could not load.</p>
+            <p className="font-medium">{t("stations.lineError")}</p>
 
             <Button
               variant="secondary"
               size="sm"
               loading={routes.isFetching}
-              loadingText="Retrying..."
+              loadingText={t("stations.retrying")}
               onClick={() => void routes.refetch()}
               className="mt-3"
             >
-              Retry lines
+              {t("stations.retryLines")}
             </Button>
           </div>
         )}
@@ -249,7 +249,7 @@ export default function StationsPage() {
               />
             </svg>
 
-            <span>Loading stations...</span>
+            <span>{t("stations.loading")}</span>
           </div>
 
           {/* Loading Skeleton */}
@@ -282,19 +282,19 @@ export default function StationsPage() {
       {/* Station Error State */}
       {stations.isError && (
         <div role="alert" className="app-error-panel mt-4 sm:mt-6">
-          <p className="font-semibold">Unable to load stations.</p>
+          <p className="font-semibold">{t("stations.error")}</p>
 
-          <p className="mt-2 break-words">{stations.error.message}</p>
+          <p className="mt-2 break-words">{chinese ? t("stations.errorDetail") : stations.error.message}</p>
 
           <Button
             variant="secondary"
             size="sm"
             loading={stations.isFetching}
-            loadingText="Retrying..."
+            loadingText={t("stations.retrying")}
             onClick={() => void stations.refetch()}
             className="mt-3"
           >
-            Try again
+            {t("stations.retry")}
           </Button>
         </div>
       )}
@@ -309,7 +309,7 @@ export default function StationsPage() {
           <Card variant="default" padding="md">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="station-results-heading" className="app-section-title">
-                Station Results
+                {t("stations.results")}
               </h2>
 
               {/* Matching Station Count */}
@@ -317,17 +317,14 @@ export default function StationsPage() {
                 role="status"
                 className="rounded-full bg-nyu-light px-3 py-1.5 text-sm font-semibold text-nyu"
               >
-                {stations.data.total} matching{" "}
-                {stations.data.total === 1
-                  ? "station record"
-                  : "station records"}
+                {t("stations.count", { count: stations.data.total })}
               </span>
             </div>
 
             {/* Active Search Filters */}
             {(query || routeId) && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="app-helper-text">Active filters:</span>
+                <span className="app-helper-text">{t("stations.active")}</span>
 
                 {/* Search Query */}
                 {query && (
@@ -343,8 +340,7 @@ export default function StationsPage() {
 
             {/* Station Data Information */}
             <p className="app-helper-text mt-3">
-              Same-name stations may serve different platforms or lines. Line
-              coverage follows the regular schedule.
+              {t("stations.note")}
             </p>
           </Card>
 
@@ -373,16 +369,15 @@ export default function StationsPage() {
                 </div>
 
                 <h3 className="mt-4 text-lg font-semibold text-app-text">
-                  No stations found
+                  {t("stations.empty")}
                 </h3>
 
                 <p className="app-helper-text mt-2 max-w-sm">
-                  No stations match your current search. Try another station
-                  name or clear the subway line filter.
+                  {t("stations.emptyHint")}
                 </p>
 
                 <Link to="/stations" className="app-btn-outline mt-4">
-                  Clear Search Filters
+                  {t("stations.clearFilters")}
                 </Link>
               </div>
             </Card>
@@ -418,20 +413,20 @@ export default function StationsPage() {
                       />
                     ) : (
                       <p className="app-helper-text mt-3">
-                        No scheduled lines listed
+                        {t("stations.noLines")}
                       </p>
                     )}
 
                     {/* Station ID */}
                     <p className="app-helper-text mt-3 break-words">
-                      Station {station.id}
+                      {t("map.stationId", { id: station.id })}
                     </p>
 
                     {/* View Arrivals Action */}
                     <div className="mt-auto pt-4">
                       <div className="flex items-center justify-between gap-2 border-t border-app-border pt-3">
                         <span className="text-sm font-semibold text-nyu">
-                          View arrivals
+                          {t("stations.view")}
                         </span>
 
                         <svg

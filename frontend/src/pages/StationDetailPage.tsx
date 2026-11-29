@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -60,6 +61,7 @@ function LoadingIndicator({ message }: { message: string }) {
 
 // Live arrival information
 function Arrivals({ station }: { station: StationDetail }) {
+  const { t } = useTranslation();
   const [routeId, setRouteId] = useState("");
   const [stopId, setStopId] = useState("");
 
@@ -122,7 +124,7 @@ function Arrivals({ station }: { station: StationDetail }) {
         {/* Arrivals Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="arrivals-title" className="app-section-title">
-            Upcoming Trains
+            {t("stationDetail.upcoming")}
           </h2>
 
           {/* Manual Refresh Button */}
@@ -130,7 +132,7 @@ function Arrivals({ station }: { station: StationDetail }) {
             variant="primary"
             size="sm"
             loading={result.isFetching}
-            loadingText="Refreshing..."
+            loadingText={t("stationDetail.refreshing")}
             onClick={() => void result.refetch()}
             leftIcon={
               <svg
@@ -151,14 +153,13 @@ function Arrivals({ station }: { station: StationDetail }) {
               </svg>
             }
           >
-            Refresh arrivals
+            {t("stationDetail.refresh")}
           </Button>
         </div>
 
         {/* Automatic Refresh Information */}
         <p className="app-helper-text mt-2">
-          Refreshes every 30 seconds while this page is active. Times are
-          estimates, shown in New York time.
+          {t("stationDetail.refreshNote")}
         </p>
 
         {/* Arrival Filters */}
@@ -166,7 +167,7 @@ function Arrivals({ station }: { station: StationDetail }) {
           {/* Subway Line Filter */}
           <div className="min-w-0">
             <label htmlFor="arrival-route" className="app-label">
-              Line
+              {t("stationDetail.line")}
             </label>
 
             <select
@@ -175,11 +176,11 @@ function Arrivals({ station }: { station: StationDetail }) {
               onChange={(event) => setRouteId(event.target.value)}
               className="app-input mt-2 block"
             >
-              <option value="">All lines at this station</option>
+              <option value="">{t("stationDetail.allLines")}</option>
 
               {station.routeIds.map((id) => (
                 <option key={id} value={id}>
-                  {id} train
+                  {t("stationDetail.train", { id })}
                 </option>
               ))}
             </select>
@@ -188,7 +189,7 @@ function Arrivals({ station }: { station: StationDetail }) {
           {/* Boarding Stop Filter */}
           <div className="min-w-0">
             <label htmlFor="arrival-stop" className="app-label">
-              Boarding stop
+              {t("stationDetail.boarding")}
             </label>
 
             <select
@@ -197,13 +198,13 @@ function Arrivals({ station }: { station: StationDetail }) {
               onChange={(event) => setStopId(event.target.value)}
               className="app-input mt-2 block"
             >
-              <option value="">All boarding stops</option>
+              <option value="">{t("stationDetail.allStops")}</option>
 
               {station.stops.map((stop) => (
                 <option key={stop.id} value={stop.id}>
                   {stop.directionLabel
                     ? `${stop.directionLabel} · ${stop.id}`
-                    : `Boarding stop ${stop.id}`}
+                    : t("stationDetail.stop", { id: stop.id })}
                 </option>
               ))}
             </select>
@@ -214,19 +215,19 @@ function Arrivals({ station }: { station: StationDetail }) {
         {(routeId || stopId) && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="app-helper-text">Active filters:</span>
+              <span className="app-helper-text">{t("stationDetail.active")}</span>
 
               {routeId && <RouteBadge routeId={routeId} size="sm" />}
 
               {stopId && (
                 <span className="break-words rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-app-text">
-                  Stop {stopId}
+                  {t("stationDetail.stopId", { id: stopId })}
                 </span>
               )}
             </div>
 
             <Button variant="secondary" size="sm" onClick={handleClearFilters}>
-              Clear Filters
+              {t("stationDetail.clear")}
             </Button>
           </div>
         )}
@@ -234,31 +235,31 @@ function Arrivals({ station }: { station: StationDetail }) {
 
       {/* Loading State */}
       {result.isPending && (
-        <LoadingIndicator message="Loading arrival predictions..." />
+        <LoadingIndicator message={t("stationDetail.loadingArrivals")} />
       )}
 
       {/* Error State */}
       {result.isError && (
         <div role="alert" className="app-error-panel">
-          <p className="font-semibold">Could not refresh arrivals.</p>
+          <p className="font-semibold">{t("stationDetail.refreshError")}</p>
 
           <p className="mt-1">
             {result.data
               ? expired
-                ? "Previously received predictions have expired and are not displayed."
-                : "Previously received predictions are shown and may be outdated."
-              : "Arrival information is unavailable. Please try refreshing."}
+                ? t("stationDetail.oldExpired")
+                : t("stationDetail.oldShown")
+              : t("stationDetail.unavailable")}
           </p>
 
           <Button
             variant="secondary"
             size="sm"
             loading={result.isFetching}
-            loadingText="Retrying..."
+            loadingText={t("stationDetail.retrying")}
             onClick={() => void result.refetch()}
             className="mt-3"
           >
-            Try again
+            {t("stationDetail.retry")}
           </Button>
         </div>
       )}
@@ -266,11 +267,10 @@ function Arrivals({ station }: { station: StationDetail }) {
       {/* Stale Data Warning */}
       {stale && (
         <div role="status" className="app-warning-panel">
-          <p className="font-semibold">Arrival data may be outdated</p>
+          <p className="font-semibold">{t("stationDetail.staleWarning")}</p>
 
           <p className="mt-1">
-            Some arrival data is outdated or could not be refreshed. Check
-            station displays before travelling.
+            {t("stationDetail.staleNote")}
           </p>
         </div>
       )}
@@ -283,10 +283,8 @@ function Arrivals({ station }: { station: StationDetail }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p role="status" className="text-sm font-semibold text-app-text">
                 {expired
-                  ? "Predictions expired"
-                  : `${arrivals.length} upcoming ${
-                      arrivals.length === 1 ? "prediction" : "predictions"
-                    }`}
+                  ? t("stationDetail.predictionsExpired")
+                  : t("stationDetail.count", { count: arrivals.length })}
               </p>
 
               <span
@@ -301,41 +299,40 @@ function Arrivals({ station }: { station: StationDetail }) {
                 }`}
               >
                 {expired
-                  ? "Expired"
+                  ? t("stationDetail.expired")
                   : stale
-                    ? "Outdated data"
+                    ? t("stationDetail.outdated")
                     : result.isError
-                      ? "Refresh failed"
+                      ? t("stationDetail.refreshFailed")
                       : result.isFetching
-                        ? "Refreshing"
-                        : "Data received"}
+                        ? t("stationDetail.refreshingStatus")
+                        : t("stationDetail.received")}
               </span>
             </div>
 
             <p className="app-helper-text mt-2">
-              Last response: {formatTime(result.data.meta.servedAt)}
+              {t("stationDetail.lastResponse", { time: formatTime(result.data.meta.servedAt) })}
             </p>
           </Card>
 
           {/* Expired Predictions */}
           {expired ? (
             <div role="status" className="app-warning-panel">
-              <p className="font-semibold">Arrival predictions have expired</p>
+              <p className="font-semibold">{t("stationDetail.expiredTitle")}</p>
 
               <p className="mt-1">
-                These predictions are too old to display. Refresh to get updated
-                arrivals.
+                {t("stationDetail.expiredNote")}
               </p>
 
               <Button
                 variant="secondary"
                 size="sm"
                 loading={result.isFetching}
-                loadingText="Refreshing..."
+                loadingText={t("stationDetail.refreshing")}
                 onClick={() => void result.refetch()}
                 className="mt-3"
               >
-                Refresh arrivals
+                {t("stationDetail.refresh")}
               </Button>
             </div>
           ) : (
@@ -362,13 +359,11 @@ function Arrivals({ station }: { station: StationDetail }) {
                   </div>
 
                   <h3 className="mt-4 text-lg font-semibold text-app-text">
-                    No upcoming predictions
+                    {t("stationDetail.empty")}
                   </h3>
 
                   <p className="app-helper-text mt-2 max-w-md">
-                    No upcoming predictions match these filters in the retrieved
-                    data. This does not confirm normal service or that trains
-                    have stopped running.
+                    {t("stationDetail.emptyNote")}
                   </p>
 
                   {(routeId || stopId) && (
@@ -378,7 +373,7 @@ function Arrivals({ station }: { station: StationDetail }) {
                       onClick={handleClearFilters}
                       className="mt-4"
                     >
-                      Clear Filters
+                      {t("stationDetail.clear")}
                     </Button>
                   )}
                 </div>
@@ -403,26 +398,26 @@ function Arrivals({ station }: { station: StationDetail }) {
                           <RouteBadge routeId={arrival.routeId} size="md" />
 
                           <h3 className="break-words text-base font-bold text-app-text sm:text-lg">
-                            {arrival.routeId} train
+                            {t("stationDetail.train", { id: arrival.routeId })}
                           </h3>
                         </div>
 
                         {/* Direction */}
                         <p className="mt-2 break-words text-sm font-medium text-app-text">
                           {arrival.directionLabel ??
-                            `Boarding stop ${arrival.stopId}`}
+                            t("stationDetail.stop", { id: arrival.stopId })}
                         </p>
 
                         {/* Destination */}
                         {arrival.destination && (
                           <p className="app-helper-text mt-1 break-words">
-                            To {arrival.destination}
+                            {t("stationDetail.to", { destination: arrival.destination })}
                           </p>
                         )}
 
                         {/* Estimated Clock Time */}
                         <p className="app-helper-text mt-2">
-                          {arrival.arrivalTime ? "Arrives" : "Departs"}{" "}
+                          {arrival.arrivalTime ? t("stationDetail.arrives") : t("stationDetail.departs")}{" "}
                           {formatTime(
                             (arrival.arrivalTime ?? arrival.departureTime)!,
                           )}
@@ -437,8 +432,8 @@ function Arrivals({ station }: { station: StationDetail }) {
 
                         <p className="mt-1 text-xs text-app-muted">
                           {arrival.arrivalTime
-                            ? "Estimated arrival"
-                            : "Estimated departure"}
+                            ? t("stationDetail.estimatedArrival")
+                            : t("stationDetail.estimatedDeparture")}
                         </p>
                       </div>
                     </article>
@@ -452,7 +447,7 @@ function Arrivals({ station }: { station: StationDetail }) {
           <Card variant="outlined" padding="md">
             <details className="text-sm text-app-muted">
               <summary className="cursor-pointer rounded-sm font-semibold text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nyu">
-                Data freshness and cache status
+                {t("stationDetail.freshness")}
               </summary>
 
               <div className="mt-4 space-y-3">
@@ -470,37 +465,37 @@ function Arrivals({ station }: { station: StationDetail }) {
                       {/* Cache State */}
                       <span className="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-medium text-app-muted">
                         {feed.cached
-                          ? "Cached response"
-                          : "Newly fetched response"}
+                          ? t("stationDetail.cached")
+                          : t("stationDetail.newResponse")}
                       </span>
                     </div>
 
                     {/* Expired Feed */}
                     {isFeedExpired(feed, now) ? (
                       <p className="mt-2 text-xs font-medium text-app-error">
-                        Expired data
+                        {t("stationDetail.expiredData")}
                       </p>
                     ) : isFeedStale(feed, now) ? (
                       <p className="mt-2 text-xs font-medium text-app-warning">
-                        Outdated data
+                        {t("stationDetail.outdated")}
                       </p>
                     ) : null}
 
                     {/* Refresh Failure */}
                     {feed.refreshFailed && (
                       <p className="mt-2 text-xs font-medium text-app-warning">
-                        Refresh failed; using older data
+                        {t("stationDetail.olderData")}
                       </p>
                     )}
 
                     {/* Source Update Time */}
                     <p className="app-helper-text mt-3">
-                      MTA updated: {formatTime(feed.sourceUpdatedAt)}
+                      {t("stationDetail.mtaUpdated", { time: formatTime(feed.sourceUpdatedAt) })}
                     </p>
 
                     {/* Retrieval Time */}
                     <p className="app-helper-text mt-1">
-                      Retrieved: {formatTime(feed.fetchedAt)}
+                      {t("stationDetail.retrieved", { time: formatTime(feed.fetchedAt) })}
                     </p>
                   </div>
                 ))}
@@ -515,6 +510,7 @@ function Arrivals({ station }: { station: StationDetail }) {
 
 // Station details page
 export default function StationDetailPage() {
+  const { t, i18n } = useTranslation();
   const { stationId = "" } = useParams();
 
   const [params] = useSearchParams();
@@ -594,34 +590,34 @@ export default function StationDetailPage() {
 
           <path d="m12 19-7-7 7-7" />
         </svg>
-        Back to stations
+        {t("stationDetail.back")}
       </Link>
 
       {/* Station Loading */}
       {station.isPending && (
         <>
-          <PageHeader title="Station Details" />
+          <PageHeader title={t("stationDetail.title")} />
 
-          <LoadingIndicator message="Loading station..." />
+          <LoadingIndicator message={t("stationDetail.loading")} />
         </>
       )}
 
       {/* Station Error */}
       {station.isError && (
         <div role="alert" className="app-error-panel mb-4">
-          <p className="font-semibold">Unable to load station.</p>
+          <p className="font-semibold">{t("stationDetail.error")}</p>
 
-          <p className="mt-2 break-words">{station.error.message}</p>
+          <p className="mt-2 break-words">{i18n.language.startsWith("zh") ? t("stations.errorDetail") : station.error.message}</p>
 
           <Button
             variant="secondary"
             size="sm"
             loading={station.isFetching}
-            loadingText="Retrying..."
+            loadingText={t("stationDetail.retrying")}
             onClick={() => void station.refetch()}
             className="mt-3"
           >
-            Try again
+            {t("stationDetail.retry")}
           </Button>
         </div>
       )}
@@ -631,25 +627,25 @@ export default function StationDetailPage() {
         <>
           {/* Shared Station Page Header */}
           <PageHeader
-            eyebrow={`Station ${station.data.id}`}
+            eyebrow={t("map.stationId", { id: station.data.id })}
             title={station.data.name}
-            description="View subway lines, upcoming trains, and plan your journey from this station."
+            description={t("stationDetail.description")}
           >
             {station.data.routeIds.length > 0 ? (
               <RouteBadgeGroup routeIds={station.data.routeIds} size="lg" />
             ) : (
-              <p className="app-helper-text">No scheduled lines listed.</p>
+              <p className="app-helper-text">{t("stationDetail.noLines")}</p>
             )}
           </PageHeader>
 
           {/* Station Overview Card */}
           <Card variant="default" padding="md" className="mb-4 sm:mb-6">
-            <h2 className="app-section-title">Station Overview</h2>
+            <h2 className="app-section-title">{t("stationDetail.overview")}</h2>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               {/* Scheduled Subway Lines */}
               <div className="min-w-0 rounded-lg bg-slate-100 p-3 sm:p-4">
-                <p className="app-helper-text">Scheduled lines</p>
+                <p className="app-helper-text">{t("stationDetail.scheduled")}</p>
 
                 <p className="mt-1 text-2xl font-bold text-app-text">
                   {station.data.routeIds.length}
@@ -658,7 +654,7 @@ export default function StationDetailPage() {
 
               {/* Boarding Stops */}
               <div className="min-w-0 rounded-lg bg-slate-100 p-3 sm:p-4">
-                <p className="app-helper-text">Boarding stops</p>
+                <p className="app-helper-text">{t("stationDetail.boardingStops")}</p>
 
                 <p className="mt-1 text-2xl font-bold text-app-text">
                   {station.data.stops.length}
@@ -667,7 +663,7 @@ export default function StationDetailPage() {
             </div>
 
             <p className="app-helper-text mt-3">
-              Scheduled lines may differ from current service conditions.
+              {t("stationDetail.scheduleNote")}
             </p>
           </Card>
 
@@ -678,11 +674,11 @@ export default function StationDetailPage() {
           >
             <Card variant="default" padding="md">
               <h2 id="station-journey-title" className="app-section-title">
-                Plan a Trip
+                {t("stationDetail.plan")}
               </h2>
 
               <p className="app-helper-text mt-1">
-                Use this station as your starting point or destination.
+                {t("stationDetail.planNote")}
               </p>
 
               {/* Journey Navigation Buttons */}
@@ -693,7 +689,7 @@ export default function StationDetailPage() {
                   fullWidth
                   onClick={handleSetAsStart}
                 >
-                  Set as Start
+                  {t("stationDetail.start")}
                 </Button>
 
                 <Button
@@ -702,7 +698,7 @@ export default function StationDetailPage() {
                   fullWidth
                   onClick={handleSetAsDestination}
                 >
-                  Set as Destination
+                  {t("stationDetail.destination")}
                 </Button>
               </div>
             </Card>

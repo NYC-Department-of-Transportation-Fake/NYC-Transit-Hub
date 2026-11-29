@@ -1,4 +1,6 @@
 
+import { useTranslation } from "react-i18next";
+
 interface FavoriteButtonProps {
   isFavorite: boolean;
   onToggle: () => void;
@@ -12,11 +14,12 @@ export default function FavoriteButton({
   disabled = false,
   label,
 }: FavoriteButtonProps) {
+  const { t } = useTranslation();
   const buttonLabel =
     label ??
     (isFavorite
-      ? "Remove from favorites"
-      : "Add to favorites");
+      ? t("sharedComponents.removeFavorite")
+      : t("sharedComponents.addFavorite"));
 
   return (
     <button

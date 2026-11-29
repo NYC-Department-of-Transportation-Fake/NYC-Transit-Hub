@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { KeyboardEvent } from "react";
 
 import { useQuery } from "@tanstack/react-query";
@@ -63,13 +64,14 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
 export default function StationAutocomplete({
   id,
   label,
-  placeholder = "Enter station name",
+  placeholder,
   value,
   selectedStationId,
   error,
   onChange,
   onSelect,
 }: StationAutocompleteProps) {
+  const { t } = useTranslation();
   // Reference to the search input
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -273,7 +275,7 @@ export default function StationAutocomplete({
           onFocus={() => setIsOpen(true)}
           onClick={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("stationAutocomplete.placeholder")}
           autoComplete="off"
           className={`app-input pr-12 ${error ? "app-input-error" : ""}`}
         />
@@ -282,7 +284,7 @@ export default function StationAutocomplete({
         {value && (
           <button
             type="button"
-            aria-label={`Clear ${label} station`}
+            aria-label={t("stationAutocomplete.clearStation", { label })}
             onClick={handleClear}
             className="absolute inset-y-0 right-1 my-auto flex h-11 w-11 items-center justify-center rounded-md text-app-muted transition-colors hover:bg-slate-100 hover:text-app-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 motion-reduce:transition-none"
           >
@@ -336,11 +338,11 @@ export default function StationAutocomplete({
       {selectedStationId && !error && (
         <p role="status" className="mt-2 text-xs font-medium text-app-success">
           ✓{" "}
-          {label === "From"
-            ? "Starting station selected"
-            : label === "To"
-              ? "Destination station selected"
-              : "Station selected"}
+          {id === "from"
+            ? t("stationAutocomplete.startSelected")
+            : id === "to"
+              ? t("stationAutocomplete.destinationSelected")
+              : t("stationAutocomplete.stationSelected")}
         </p>
       )}
 
@@ -349,13 +351,13 @@ export default function StationAutocomplete({
         !selectedStationId &&
         searchQuery.length > 0 &&
         searchQuery.length < MIN_SEARCH_LENGTH && (
-          <p className="app-helper-text mt-2">Enter at least two characters.</p>
+          <p className="app-helper-text mt-2">{t("stationAutocomplete.minimumCharacters")}</p>
         )}
 
       {/* Debouncing State */}
       {isOpen && canSearch && isTyping && (
         <p role="status" className="app-helper-text mt-2">
-          Searching stations...
+          {t("stationAutocomplete.searching")}
         </p>
       )}
 
@@ -370,14 +372,14 @@ export default function StationAutocomplete({
             className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-nyu-light border-t-nyu motion-reduce:animate-none"
           />
 
-          <span className="text-sm text-app-muted">Searching stations...</span>
+          <span className="text-sm text-app-muted">{t("stationAutocomplete.searching")}</span>
         </div>
       )}
 
       {/* API Error State */}
       {shouldSearch && stationsQuery.isError && (
         <div role="alert" className="app-error-panel mt-2">
-          <p className="app-error-text">Unable to load stations.</p>
+          <p className="app-error-text">{t("stationAutocomplete.loadError")}</p>
 
           <Button
             variant="outline"
@@ -385,9 +387,9 @@ export default function StationAutocomplete({
             className="mt-2"
             onClick={() => void stationsQuery.refetch()}
             loading={stationsQuery.isFetching}
-            loadingText="Retrying..."
+            loadingText={t("stationAutocomplete.retrying")}
           >
-            Try Again
+            {t("stationAutocomplete.retry")}
           </Button>
         </div>
       )}
@@ -398,7 +400,7 @@ export default function StationAutocomplete({
           role="status"
           className="mt-2 rounded-lg border border-app-border bg-app-surface p-4 text-sm text-app-muted"
         >
-          No stations found.
+          {t("stationAutocomplete.noResults")}
         </p>
       )}
 
@@ -410,26 +412,21 @@ export default function StationAutocomplete({
             role="status"
             className="border-b border-app-border bg-slate-50 px-3 py-2 text-xs text-app-muted"
           >
-            Showing {stations.length} of {totalResults} matching{" "}
-            {totalResults === 1 ? "station" : "stations"}
+            {t("stationAutocomplete.resultCount", { shown: stations.length, count: totalResults })}
           </div>
 
           {/* Available Stations */}
           <div
             id={listboxId}
             role="listbox"
-            aria-label={`${label} station results`}
+            aria-label={t("stationAutocomplete.resultsLabel", { label })}
           >
             {stations.map((station, index) => (
               <div
                 key={station.id}
                 id={`${id}-option-${index}`}
                 role="option"
-                aria-label={`${station.name}${
-                  station.routeIds.length
-                    ? `, routes ${station.routeIds.join(", ")}`
-                    : ""
-                }`}
+                aria-label={station.routeIds.length ? t("stationAutocomplete.stationWithRoutes", { name: station.name, routes: station.routeIds.join(", ") }) : station.name}
                 aria-selected={index === activeIndex}
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(index)}
@@ -509,7 +506,7 @@ export default function StationAutocomplete({
             aria-hidden="true"
             className="hidden border-t border-app-border bg-slate-50 px-3 py-2 text-xs text-app-muted sm:block"
           >
-            ↑ ↓ Navigate · Enter Select · Esc Close
+            {t("stationAutocomplete.keyboardInstructions")}
           </div>
         </div>
       )}
