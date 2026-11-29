@@ -218,3 +218,46 @@
       bg-red-50 p-3 text-sm text-red-800;
   }
 }
+
+/* Remove unwanted pointer-focus outlines from subway routes */
+.subway-route-path:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Subway route hover interaction */
+.subway-route-path.leaflet-interactive {
+  cursor: pointer;
+}
+
+/* Adaptive subway station interaction */
+.leaflet-subway-stations-pane .subway-station-hit-area {
+  cursor: pointer;
+  pointer-events: all;
+}
+
+/* Visible markers must not block the transparent hit area */
+.leaflet-subway-stations-pane .subway-station-visible {
+  pointer-events: none;
+}
+
+/* Remove unwanted pointer-focus outlines from station hit areas */
+.leaflet-subway-stations-pane
+  .subway-station-hit-area:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Shared subway track color bands */
+.subway-shared-track-band {
+  pointer-events: none;
+}
+
+/* Shared subway track interaction area */
+.subway-shared-track-hit-area {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+/* Remove pointer-focus outlines from shared tracks */
+.subway-shared-track-hit-area:focus:not(:focus-visible) {
+  outline: none;
+}
