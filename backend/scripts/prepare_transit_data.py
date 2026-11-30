@@ -5,6 +5,7 @@ Python is only needed to refresh data, not to build or run the backend.
 """
 
 import argparse
+from collections import defaultdict
 import csv
 import hashlib
 import io
@@ -29,6 +30,70 @@ def unique_rows(archive, name, key):
             raise ValueError(f"Missing or duplicate {key} in {name}: {identifier}")
         result[identifier] = item
     return result
+
+
+def seconds(value):
+    hours, minutes, secs = map(int, value.split(":"))
+    if hours < 0 or not 0 <= minutes < 60 or not 0 <= secs < 60:
+        raise ValueError(f"Invalid service-day time: {value}")
+    return hours * 3600 + minutes * 60 + secs
+
+
+def build_route_patterns(archive, trips, stops, stations):
+    by_trip = defaultdict(list)
+    for row in rows(archive, "stop_times.txt"):
+        trip_id, stop_id = row["trip_id"], row["stop_id"]
+        stations[stops[stop_id]["stationId"]]["routeIds"].add(trips[trip_id]["route_id"])
+        by_trip[trip_id].append((int(row["stop_sequence"]), stop_id,
+                                 seconds(row["arrival_time"]), seconds(row["departure_time"])))
+
+    groups = defaultdict(list)
+    for trip_id, calls in by_trip.items():
+        calls.sort()
+        if any(a[0] == b[0] or a[3] > b[2] for a, b in zip(calls, calls[1:])):
+            raise ValueError(f"Invalid stop order or times for {trip_id}")
+        if any(arr > dep for _, _, arr, dep in calls):
+            raise ValueError(f"Departure before arrival for {trip_id}")
+        trip = trips[trip_id]
+        key = trip["route_id"], trip.get("direction_id", ""), tuple(call[1] for call in calls)
+        groups[key].append((calls[-1][2] - calls[0][3], trip_id))
+
+    patterns = []
+    for (route, direction, stop_ids), candidates in sorted(groups.items()):
+        # Use an actual trip with median end-to-end running time for this pattern.
+        _, trip_id = sorted(candidates)[len(candidates) // 2]
+        calls = by_trip[trip_id]
+        start = calls[0][2]
+        patterns.append({"routeId": route, "directionId": direction, "stopIds": stop_ids,
+                         "arrivals": [c[2] - start for c in calls],
+                         "departures": [c[3] - start for c in calls]})
+    return patterns
+
+
+def build_transfers(archive, stops, stations):
+    # MTA supplies directed station-to-station rules. Expand to boarding stops.
+    rules = {}
+    for row in rows(archive, "transfers.txt"):
+        if any(row.get(field) for field in ("from_route_id", "to_route_id", "from_trip_id", "to_trip_id")):
+            raise ValueError("Unsupported route-specific or trip-specific transfer")
+        source, target = row["from_stop_id"], row["to_stop_id"]
+        sources = [source] if source in stops else stations[source]["stopIds"]
+        targets = [target] if target in stops else stations[target]["stopIds"]
+        specificity = int(source in stops) + int(target in stops)
+        kind = int(row["transfer_type"] or 0)
+        if kind not in (0, 1, 2, 3):
+            raise ValueError(f"Unsupported transfer type: {kind}")
+        duration = int(row["min_transfer_time"]) if kind == 2 else 0
+        for a in sources:
+            for b in targets:
+                pair = (a, b)
+                previous = rules.get(pair)
+                if previous is None or specificity > previous[0]:
+                    rules[pair] = (specificity, kind, duration)
+                elif specificity == previous[0] and previous[1:] != (kind, duration):
+                    raise ValueError(f"Conflicting transfer rules for {pair}")
+    return [{"fromStopId": a, "toStopId": b, "minimumSeconds": duration}
+            for (a, b), (_, kind, duration) in sorted(rules.items()) if kind != 3]
 
 
 def build_snapshot(archive):
@@ -57,10 +122,8 @@ def build_snapshot(archive):
     for trip in trips.values():
         if trip["route_id"] not in source_routes:
             raise ValueError(f"Trip references unknown route {trip['route_id']}")
-    for item in rows(archive, "stop_times.txt"):
-        trip = trips[item["trip_id"]]
-        stop = stops[item["stop_id"]]
-        stations[stop["stationId"]]["routeIds"].add(trip["route_id"])
+    patterns = build_route_patterns(archive, trips, stops, stations)
+    transfers = build_transfers(archive, stops, stations)
     if not stations or not stops or not source_routes:
         raise ValueError("Empty transit dataset")
     for station in stations.values():
@@ -75,6 +138,8 @@ def build_snapshot(archive):
         "stations": [stations[key] for key in sorted(stations)],
         "stops": [stops[key] for key in sorted(stops)],
         "routes": routes,
+        "patterns": patterns,
+        "transfers": transfers,
     }
 
 
@@ -93,7 +158,7 @@ def main():
         "preparedAt": datetime.now(timezone.utc).isoformat(),
         "sourceSha256": hashlib.sha256(args.zip_path.read_bytes()).hexdigest(),
         "feedInfo": feed_info,
-        "note": "Regular scheduled service coverage; not current service, trip order or arrival predictions.",
+        "note": "Scheduled route patterns and representative running times; no realtime service or wait-time prediction.",
     }
     (output / "transit-source.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
     print(f"Prepared {len(snapshot['stations'])} stations, {len(snapshot['stops'])} stops, {len(snapshot['routes'])} routes")

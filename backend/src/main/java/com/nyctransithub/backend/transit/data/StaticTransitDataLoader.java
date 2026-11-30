@@ -1,6 +1,8 @@
 package com.nyctransithub.backend.transit.data;
 
 import com.nyctransithub.backend.transit.model.Route;
+import com.nyctransithub.backend.transit.model.RoutePattern;
+import com.nyctransithub.backend.transit.model.TransferLink;
 import com.nyctransithub.backend.transit.model.Station;
 import com.nyctransithub.backend.transit.model.Stop;
 import java.io.IOException;
@@ -24,5 +26,6 @@ public class StaticTransitDataLoader {
         }
     }
 
-    public record Data(List<Station> stations, List<Stop> stops, List<Route> routes) {}
+    public record Data(List<Station> stations, List<Stop> stops, List<Route> routes,
+            List<RoutePattern> patterns, List<TransferLink> transfers) {}
 }

@@ -39,6 +39,20 @@ class ApiIntegrationTests {
     }
 
     @Test
+    void bundledSnapshotReturnsScheduledJourneys() throws Exception {
+        var response = get("/api/journeys?from=101&to=103");
+        assertEquals(200, response.statusCode());
+        var first = json.readTree(response.body()).get("journeys").get(0);
+        assertEquals(0, first.get("transfers").asInt());
+        assertEquals(1, first.get("totalStops").asInt());
+        var ride = first.get("legs").get(0);
+        assertEquals("1", ride.get("routeId").asText());
+        assertEquals("101", ride.get("from").get("id").asText());
+        assertEquals("103", ride.get("to").get("id").asText());
+        assertTrue(ride.get("durationMinutes").asInt() > 0);
+    }
+
+    @Test
     void missingEndpointReturnsJson404() throws Exception {
         assertError(get("/api/missing"), 404, "NOT_FOUND", "/api/missing");
     }

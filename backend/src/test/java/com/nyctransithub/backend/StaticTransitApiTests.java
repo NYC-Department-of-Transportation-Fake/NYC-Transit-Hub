@@ -90,6 +90,26 @@ class StaticTransitApiTests {
         assertNotFound("/api/stations?routeId=a", "ROUTE_NOT_FOUND");
     }
 
+    @Test
+    void nearbyUsesMetersAndRejectsInvalidInputs() throws Exception {
+        var nearby = getData("/api/stations/nearby?lat=40.70&lon=-73.99&limit=2").get("data");
+        assertEquals(2, nearby.size());
+        assertEquals("S1", nearby.get(0).get("id").asText());
+        assertEquals(0, nearby.get(0).get("distanceMeters").asInt());
+        assertEquals("S2", nearby.get(1).get("id").asText());
+        assertEquals(1395, nearby.get(1).get("distanceMeters").asInt(), 5);
+        for (String query : new String[]{"lat=NaN&lon=0", "lat=91&lon=0", "lat=0&lon=181", "lat=0&lon=0&limit=0"}) {
+            assertEquals(400, get("/api/stations/nearby?" + query).statusCode());
+        }
+    }
+
+    @Test
+    void legacySnapshotDistinguishesMissingPlanningDataFromNoRoute() throws Exception {
+        assertEquals(503, get("/api/journeys?from=S1&to=S2").statusCode());
+        assertEquals(400, get("/api/journeys?from=S1&to=S1").statusCode());
+        assertNotFound("/api/journeys?from=S1&to=missing", "STATION_NOT_FOUND");
+    }
+
     private JsonNode getData(String path) throws Exception {
         HttpResponse<String> response = get(path);
         assertEquals(200, response.statusCode(), response.body());

@@ -17,7 +17,11 @@ class SnapshotTests(unittest.TestCase):
             z.writestr("routes.txt", "route_id,route_short_name,route_long_name,route_color,route_text_color\n"
                        'A,A,"Avenue, Express",0039A6,FFFFFF\nB,B,Local,,\n')
             z.writestr("trips.txt", "trip_id,route_id\nT1,A\nT2,B\n")
-            z.writestr("stop_times.txt", "trip_id,stop_id\nT1,S1N\nT1,S1N\nT2,S2N\n")
+            z.writestr("stop_times.txt", "trip_id,stop_id,stop_sequence,arrival_time,departure_time\n"
+                       "T1,S1N,10,25:03:00,25:03:00\nT1,S1N,2,25:00:00,25:00:30\n"
+                       "T2,S2N,1,08:00:00,08:00:00\n")
+            z.writestr("transfers.txt", "from_stop_id,to_stop_id,transfer_type,min_transfer_time\n"
+                       "S1,S2,2,120\nS2,S1,3,\n")
         buffer.seek(0)
         return ZipFile(buffer)
 
@@ -25,6 +29,9 @@ class SnapshotTests(unittest.TestCase):
         with self.archive() as z:
             result = build_snapshot(z)
         first, second = result["stations"]
+        self.assertEqual(result["patterns"][0]["arrivals"], [0, 180])
+        self.assertEqual(result["patterns"][0]["departures"], [30, 180])
+        self.assertEqual(result["transfers"], [{"fromStopId": "S1N", "toStopId": "S2N", "minimumSeconds": 120}])
         self.assertEqual(first["name"], "Central, West")
         self.assertEqual(first["routeIds"], ["A"])
         self.assertEqual(second["routeIds"], ["B"])

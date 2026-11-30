@@ -66,11 +66,18 @@ Invoke-RestMethod 'http://localhost:8080/api/routes'
 Invoke-RestMethod 'http://localhost:8080/api/routes/1/stations'
 ```
 
+## Nearby stations and scheduled journeys
+
+- `GET /api/stations/nearby?lat=40.75&lon=-73.99&limit=5` returns the usual station list with rounded straight-line `distanceMeters`, ordered by full-precision distance. Limit defaults to 5 and accepts 1–100.
+- `GET /api/journeys?from=101&to=103` accepts parent station IDs and returns `{ "journeys": [...] }`. Candidates have zero or one transfer, ordered by transfers, stop count, then duration. Leg stops include both endpoints. Total stops count ridden intervals.
+- Route patterns preserve GTFS direction, branches and stop order. Estimates use a representative scheduled trip per pattern plus published minimum transfer times. These are static options across the feed's service calendars, without departure-time matching, wait times, real-time changes or accessibility guarantees.
+- Invalid input returns 400, unknown IDs return 404, valid stations without an eligible journey return an empty list. Older snapshots lacking patterns continue to serve station and arrival APIs and return 503 for journeys.
+
 ## Data source and refresh
 
-The bundled `src/main/resources/data/transit.json` snapshot was prepared on October 26, 2026 from the [MTA regular subway GTFS](https://www.mta.info/developers). It contains 496 GTFS parent-station records, 992 boarding stops and 29 source routes. These counts are feed records, not a count of unique physical station complexes.
+The bundled `src/main/resources/data/transit.json` snapshot was prepared on November 30, 2026 from the [MTA regular subway GTFS](https://www.mta.info/developers). It contains 496 GTFS parent-station records, 992 boarding stops and 29 source routes. These counts are feed records, not a count of unique physical station complexes.
 
-`data/transit-source.json` records the source URL, ZIP SHA-256, preparation time and MTA feed metadata. This snapshot's declared feed dates are May 26 through October 31, 2026. It is static scheduled service coverage across the feed, not confirmation that a route serves a station at the current time. It does not contain temporary service status or arrival predictions.
+`data/transit-source.json` records the source URL, ZIP SHA-256, preparation time and MTA feed metadata. This snapshot's declared feed dates are November 1, 2026 through May 15, 2027. It is static scheduled service coverage across the feed, not confirmation that a route serves a station at the current time. It does not contain temporary service status or arrival predictions.
 
 Preparation joins `stop_times.trip_id -> trips.route_id` and `stop_times.stop_id -> stops.parent_station` to derive each station's routes. The Python script uses the standard CSV parser, preserves source IDs, and deduplicates repeated route associations.
 

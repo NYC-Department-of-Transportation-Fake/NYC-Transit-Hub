@@ -1,7 +1,8 @@
 import type { JourneyRequest, JourneySearchResult } from "../types/journey";
 
-import { demoJourneys } from "../data/journeyDemo";
-import { rankJourneys } from "./journeyRanking";
+import { get } from "./apiClient.ts";
+import { demoJourneys } from "../data/journeyDemo.ts";
+import { rankJourneys } from "./journeyRanking.ts";
 
 // Available development testing scenarios
 export type JourneyDemoScenario = "success" | "empty" | "error";
@@ -97,7 +98,6 @@ export async function fetchDemoJourneys(
 }
 
 // Real journey planning service
-// Waiting for the confirmed backend API contract
 export async function fetchJourneys(
   request: JourneyRequest,
   signal?: AbortSignal,
@@ -108,9 +108,9 @@ export async function fetchJourneys(
     throw new DOMException("Request cancelled.", "AbortError");
   }
 
-  // TODO: Connect the shared API client after
-  // the backend endpoint and response format
-  // have been confirmed.
-
-  throw new Error("Route planning is not connected yet.");
+  if (request.preferences.accessibleOnly) {
+    throw new Error("Accessibility filtering is unavailable for scheduled journeys.");
+  }
+  const params = new URLSearchParams({ from: request.fromStationId, to: request.toStationId });
+  return get<JourneySearchResult>(`/journeys?${params}`, signal);
 }

@@ -133,6 +133,11 @@
     "stationId": "车站编号 {{id}}"
   },
   "stations": {
+    "nearby": "查找附近站点",
+    "locating": "正在定位并查找站点…",
+    "locationError": "无法获取位置，请允许定位或通过下方搜索站点。",
+    "nearbyError": "附近站点查询失败，请重试。",
+    "distanceMeters": "直线距离 {{distance}} 米",
     "title": "查找车站",
     "description": "按名称或线路搜索纽约市地铁站，查看即将到站的列车和车站详情。",
     "searchLabel": "搜索地铁站",
@@ -224,6 +229,7 @@
     "count_other": "{{count}} 条即将到站的预测"
   },
   "journeyPage": {
+    "scheduleEstimate": "基础路线方案。耗时包含计划乘车时间和已知最短换乘时间，不含候车时间。请另查实时运营状态。",
     "preparing": "正在准备您的行程...",
     "saved": "所选车站和路线偏好会暂时保存在此浏览器标签页中。",
     "swap": "⇅ 交换车站",
@@ -274,7 +280,7 @@
     "fewestStopsDescription": "尽量减少经过的车站数量",
     "accessible": "轮椅无障碍路线",
     "accessibleDescription": "优先请求无障碍车站及换乘路线。",
-    "backendNotice": "路线偏好将为本次查询保存。演示路线支持本地排序。实际路线优化和无障碍筛选仍需后端服务支持。"
+    "backendNotice": "暂不支持无障碍路线筛选。请取消此选项后查询。"
   },
   "stationAutocomplete": {
     "placeholder": "请输入车站名称",
@@ -319,7 +325,7 @@
     "title": "路线查询结果",
     "from": "出发车站：",
     "to": "目的车站：",
-    "noData": "路线规划服务连接后，路线详情将显示在此处。",
+    "noData": "请选择路线以查看详情。",
     "details": "行程详情",
     "transferTo": "换乘",
     "trainAt": "号线，换乘站：",

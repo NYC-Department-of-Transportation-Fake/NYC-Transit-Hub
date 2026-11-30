@@ -135,6 +135,11 @@
     "stationId": "Station {{id}}"
   },
   "stations": {
+    "nearby": "Find nearby stations",
+    "locating": "Locating nearby stations…",
+    "locationError": "Location unavailable. Allow location access or search below.",
+    "nearbyError": "Unable to load nearby stations. Try again.",
+    "distanceMeters": "{{distance}} m away (straight-line)",
     "title": "Find a Station",
     "description": "Search NYC subway stations by name or line, then check upcoming trains and station details.",
     "searchLabel": "Search subway stations",
@@ -226,6 +231,7 @@
     "count_other": "{{count}} upcoming predictions"
   },
   "journeyPage": {
+    "scheduleEstimate": "Basic scheduled routes. Estimates include scheduled riding time and known minimum transfer times, excluding waits. Check current service before travelling.",
     "preparing": "Preparing your journey...",
     "saved": "Selected stations and preferences are saved temporarily in this browser tab.",
     "swap": "⇅ Swap Stations",
@@ -275,7 +281,7 @@
     "fewestStopsDescription": "Minimize the number of stops",
     "accessible": "Wheelchair-accessible route",
     "accessibleDescription": "Request accessible stations and transfers.",
-    "backendNotice": "Preferences are saved for this search. Demo routes support local ranking. Real route optimization and accessibility filtering require backend integration."
+    "backendNotice": "Accessible route filtering is unavailable. Leave it unchecked to search."
   },
   "stationAutocomplete": {
     "placeholder": "Enter station name",
@@ -324,7 +330,7 @@
     "title": "Route Results",
     "from": "From:",
     "to": "To:",
-    "noData": "Route details will appear here once route planning is connected.",
+    "noData": "Select a route to see its details.",
     "details": "Journey Details",
     "transferTo": "Transfer to",
     "trainAt": "train at",

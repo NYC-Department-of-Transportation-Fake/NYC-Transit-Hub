@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
 
 import type { FormEvent } from "react";
@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import FavoriteButton from "../components/FavoriteButton";
 import { useFavorites } from "../context/FavoritesContext";
 
-import { fetchRoutes, fetchStations } from "../services/transit";
+import { fetchNearbyStations, fetchRoutes, fetchStations } from "../services/transit";
 
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
@@ -28,6 +28,16 @@ export default function StationsPage() {
   // Read search filters from URL parameters.
   const query = params.get("query") ?? "";
   const routeId = params.get("routeId") ?? "";
+
+  const nearby = useMutation({
+    mutationFn: async () => {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error("location"));
+        navigator.geolocation.getCurrentPosition(resolve, () => reject(new Error("location")), { timeout: 10000 });
+      });
+      return fetchNearbyStations(position.coords.latitude, position.coords.longitude);
+    },
+  });
 
   // Fetch matching subway stations.
   const stations = useQuery({
@@ -85,6 +95,20 @@ export default function StationsPage() {
         title={t("stations.title")}
         description={t("stations.description")}
       />
+
+      <Card variant="default" padding="md">
+        <Button onClick={() => nearby.mutate()} disabled={nearby.isPending}>{t("stations.nearby")}</Button>
+        <div aria-live="polite">
+          {nearby.isPending && <p>{t("stations.locating")}</p>}
+          {nearby.isError && <p>{t(nearby.error.message === "location" ? "stations.locationError" : "stations.nearbyError")}</p>}
+          {nearby.data && <ul className="mt-2 space-y-2">
+            {nearby.data.data.map(s => <li key={s.id}>
+              <Link className="underline" to={`/stations/${encodeURIComponent(s.id)}`}>{s.name}</Link>
+              {" · "}{s.routeIds.join(", ")}{" · "}{t("stations.distanceMeters", { distance: s.distanceMeters })}
+            </li>)}
+          </ul>}
+        </div>
+      </Card>
 
       {/* Authentication requirement */}
       {!canFavorite && (

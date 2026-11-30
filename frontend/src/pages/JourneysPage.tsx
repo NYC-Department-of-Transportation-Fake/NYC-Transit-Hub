@@ -243,7 +243,7 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
     const isEmpty =
       !draft.from &&
       !draft.to &&
-      preferences.optimization === "fastest" &&
+      preferences.optimization === DEFAULT_JOURNEY_PREFERENCES.optimization &&
       !preferences.accessibleOnly;
 
     if (isEmpty) {
@@ -333,13 +333,8 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
     setPreferences(newPreferences);
     setSelectedJourneyId(null);
 
-    // Completed demo results can be ranked locally.
-    // Other changes require a new search.
-    if (
-      accessibilityChanged ||
-      !journeySearch.isDemo ||
-      journeySearch.status !== "success"
-    ) {
+    // Ranking changes apply to the existing candidate routes.
+    if (accessibilityChanged || journeySearch.status !== "success") {
       journeySearch.resetSearch();
     }
   };
@@ -660,6 +655,7 @@ function JourneyPlanner({ initialJourneyDraft }: JourneyPlannerProps) {
             >
               <h2 className="font-semibold text-nyu">{t("journeyPage.results")}</h2>
 
+              {!journeySearch.isDemo && <p>{t("journeyPage.scheduleEstimate")}</p>}
               <p className="mt-2">
                 {t("journeyPage.ranking")} {" "}
                 {t(PREFERENCE_LABELS[preferences.optimization])}
