@@ -21,7 +21,8 @@ Open http://127.0.0.1:5173/stations. Vite uses port 5173 and proxies `/api` to S
 - `/stations`: server-backed name search and line filtering, with filters in the URL so returning from details preserves the search.
 - `/stations/:stationId`: station details and live arrivals. Supports line/boarding-stop filters, manual refresh and automatic refresh every 30 seconds. Remaining times update every 15 seconds, and passed predictions disappear.
 - `/status`: existing C module, still reads MTA directly.
-- `/journeys`: explicitly marked as coming soon; journey planning is not implemented.
+- `/journeys`: searches scheduled direct and one-transfer routes via `GET /api/journeys?from=...&to=...`. Estimates exclude waiting time.
+- The stations page can request browser location and show the five nearest stations by straight-line distance.
 
 Arrival timestamps display in America/New_York. Departure-only predictions are labeled as departures, and missing directions/destinations are never guessed. Source IDs distinguish boarding stops and same-named station records. Cache state and source/retrieval timestamps are available under Data freshness and cache status. Refresh failures keep a warning visible; data at least 10 minutes old is hidden. These age thresholds match the backend defaults and should be updated together if configuration changes.
 

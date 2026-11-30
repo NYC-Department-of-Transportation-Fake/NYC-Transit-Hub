@@ -29,7 +29,7 @@ export function rankJourneys(
 
       case "fewestTransfers":
         return (
-          compareTransfers(a, b) || compareDuration(a, b) || compareStops(a, b)
+          compareTransfers(a, b) || compareStops(a, b) || compareDuration(a, b)
         );
 
       case "fewestStops":

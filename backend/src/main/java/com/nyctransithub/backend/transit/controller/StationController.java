@@ -7,6 +7,7 @@ import com.nyctransithub.backend.transit.model.Station;
 import com.nyctransithub.backend.transit.service.StationService;
 import com.nyctransithub.backend.transit.service.ArrivalService;
 import com.nyctransithub.backend.transit.dto.ArrivalResponse;
+import com.nyctransithub.backend.transit.dto.NearbyStationDto;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,6 +30,12 @@ public class StationController {
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String routeId) {
         return new ListResponse<>(stations.searchStations(query, routeId));
+    }
+
+    @GetMapping("/nearby")
+    public ListResponse<NearbyStationDto> nearby(@RequestParam double lat, @RequestParam double lon,
+            @RequestParam(defaultValue = "5") int limit) {
+        return new ListResponse<>(stations.findNearbyStations(lat, lon, limit));
     }
 
     @GetMapping("/{stationId}")

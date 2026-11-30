@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchStations, fetchStation, fetchArrivals } from '../src/services/transit.ts';
+import { fetchJourneys } from '../src/services/journey.ts';
+import { fetchStations, fetchStation, fetchArrivals, fetchNearbyStations } from '../src/services/transit.ts';
 import { arrivalLabel, formatTime, isFeedExpired, isFeedStale } from '../src/services/transitPresentation.ts';
 import type { Arrival, FeedStatus } from '../src/types/transit.ts';
 
@@ -33,6 +34,22 @@ test('caller cancellation is passed to the request', async t => {
     return new Response(JSON.stringify({ data: [], total: 0 }));
   });
   await fetchStations('', '', controller.signal);
+});
+
+test('real nearby and journey searches use backend IDs and propagate empty journeys', async t => {
+  const paths: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    paths.push(url);
+    return Response.json(url.includes('nearby') ? { data: [], total: 0 } : { journeys: [] });
+  });
+  await fetchNearbyStations(40.75, -73.99);
+  const request = { fromStationId: 'A+1', toStationId: 'B/2',
+    preferences: { optimization: 'fewestTransfers' as const, accessibleOnly: false } };
+  assert.deepEqual(await fetchJourneys(request), { journeys: [] });
+  assert.deepEqual(paths, ['/api/stations/nearby?lat=40.75&lon=-73.99', '/api/journeys?from=A%2B1&to=B%2F2']);
+  await assert.rejects(fetchJourneys({ ...request, preferences: { ...request.preferences, accessibleOnly: true } }),
+    /Accessibility filtering/);
+  assert.equal(paths.length, 2);
 });
 
 const now = Date.parse('2026-10-26T12:00:00Z');

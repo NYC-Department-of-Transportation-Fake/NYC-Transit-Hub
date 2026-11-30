@@ -1,5 +1,5 @@
 import type { Arrival, FeedStatus } from "../types/transit";
-import i18n from "../i18n";
+import i18n from "../i18n.ts";
 
 // Format arrival time
 export function formatTime(iso: string): string {

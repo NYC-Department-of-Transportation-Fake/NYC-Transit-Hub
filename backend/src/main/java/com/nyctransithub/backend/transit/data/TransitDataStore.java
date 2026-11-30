@@ -1,9 +1,13 @@
 package com.nyctransithub.backend.transit.data;
 
 import com.nyctransithub.backend.transit.model.Route;
+import com.nyctransithub.backend.transit.model.RoutePattern;
+import com.nyctransithub.backend.transit.model.TransferLink;
 import com.nyctransithub.backend.transit.model.Station;
 import com.nyctransithub.backend.transit.model.Stop;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,6 +22,9 @@ import org.springframework.stereotype.Component;
 /** Validates the entire snapshot before publishing immutable lookup maps. */
 @Component
 public class TransitDataStore {
+    public record Call(RoutePattern pattern, int index) {}
+    private final Map<String, List<Call>> callsByStation = new HashMap<>();
+    private final Map<String, List<TransferLink>> transfersByStop = new HashMap<>();
     private final Map<String, Station> stations;
     private final Map<String, Stop> stops;
     private final Map<String, Route> routes;
@@ -57,10 +64,41 @@ public class TransitDataStore {
         stations = Map.copyOf(stationMap);
         stops = Map.copyOf(stopMap);
         routes = Map.copyOf(routeMap);
+        if (data.patterns() != null) {
+            for (var pattern : data.patterns()) indexPattern(pattern);
+        }
+        if (data.transfers() != null) {
+            for (var transfer : data.transfers()) {
+                require(stops.containsKey(transfer.fromStopId()) && stops.containsKey(transfer.toStopId())
+                        && transfer.minimumSeconds() >= 0, "Invalid transfer: " + transfer);
+                transfersByStop.computeIfAbsent(transfer.fromStopId(), k -> new ArrayList<>()).add(transfer);
+            }
+        }
+        callsByStation.replaceAll((key, calls) -> List.copyOf(calls));
+        transfersByStop.replaceAll((key, links) -> List.copyOf(links));
         LoggerFactory.getLogger(TransitDataStore.class).info(
                 "Loaded static transit data: {} stations, {} stops, {} routes",
                 stations.size(), stops.size(), routes.size());
     }
+
+    private void indexPattern(RoutePattern pattern) {
+        int size = pattern.stopIds().size();
+        require(routes.containsKey(pattern.routeId()) && size > 0 && pattern.arrivals().size() == size
+                && pattern.departures().size() == size, "Invalid route pattern: " + pattern.routeId());
+        int previousDeparture = 0;
+        for (int i = 0; i < size; i++) {
+            Stop stop = stops.get(pattern.stopIds().get(i));
+            int arrival = pattern.arrivals().get(i);
+            int departure = pattern.departures().get(i);
+            require(stop != null && arrival >= previousDeparture && departure >= arrival, "Invalid route pattern call");
+            callsByStation.computeIfAbsent(stop.stationId(), k -> new ArrayList<>()).add(new Call(pattern, i));
+            previousDeparture = departure;
+        }
+    }
+
+    public boolean hasRoutePatterns() { return !callsByStation.isEmpty(); }
+    public List<Call> callsAt(String stationId) { return callsByStation.getOrDefault(stationId, List.of()); }
+    public List<TransferLink> transfersFrom(String stopId) { return transfersByStop.getOrDefault(stopId, List.of()); }
 
     public Collection<Station> stations() { return stations.values(); }
     public Collection<Route> routes() { return routes.values(); }

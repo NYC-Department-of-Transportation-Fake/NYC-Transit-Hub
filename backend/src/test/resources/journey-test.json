@@ -1,0 +1,188 @@
+{
+  "stations": [
+    {
+      "id": "A",
+      "name": "A",
+      "latitude": 40,
+      "longitude": -73,
+      "routeIds": [
+        "R"
+      ],
+      "stopIds": [
+        "A1"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "B",
+      "latitude": 40,
+      "longitude": -73,
+      "routeIds": [
+        "R"
+      ],
+      "stopIds": [
+        "B1"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "C",
+      "latitude": 40,
+      "longitude": -73,
+      "routeIds": [
+        "R"
+      ],
+      "stopIds": [
+        "C1"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "D",
+      "latitude": 40,
+      "longitude": -73,
+      "routeIds": [
+        "S"
+      ],
+      "stopIds": [
+        "D1"
+      ]
+    },
+    {
+      "id": "E",
+      "name": "E",
+      "latitude": 40,
+      "longitude": -73,
+      "routeIds": [
+        "S"
+      ],
+      "stopIds": [
+        "E1"
+      ]
+    },
+    {
+      "id": "F",
+      "name": "F",
+      "latitude": 40,
+      "longitude": -73,
+      "routeIds": [
+        "R"
+      ],
+      "stopIds": [
+        "F1"
+      ]
+    }
+  ],
+  "stops": [
+    {
+      "id": "A1",
+      "stationId": "A"
+    },
+    {
+      "id": "B1",
+      "stationId": "B"
+    },
+    {
+      "id": "C1",
+      "stationId": "C"
+    },
+    {
+      "id": "D1",
+      "stationId": "D"
+    },
+    {
+      "id": "E1",
+      "stationId": "E"
+    },
+    {
+      "id": "F1",
+      "stationId": "F"
+    }
+  ],
+  "routes": [
+    {
+      "id": "R",
+      "shortName": "R"
+    },
+    {
+      "id": "S",
+      "shortName": "S"
+    }
+  ],
+  "patterns": [
+    {
+      "routeId": "R",
+      "directionId": "0",
+      "stopIds": [
+        "A1",
+        "B1",
+        "C1"
+      ],
+      "arrivals": [
+        0,
+        60,
+        180
+      ],
+      "departures": [
+        0,
+        60,
+        180
+      ]
+    },
+    {
+      "routeId": "R",
+      "directionId": "0",
+      "stopIds": [
+        "A1",
+        "C1"
+      ],
+      "arrivals": [
+        0,
+        120
+      ],
+      "departures": [
+        0,
+        120
+      ]
+    },
+    {
+      "routeId": "R",
+      "directionId": "0",
+      "stopIds": [
+        "F1",
+        "C1"
+      ],
+      "arrivals": [
+        0,
+        90
+      ],
+      "departures": [
+        0,
+        90
+      ]
+    },
+    {
+      "routeId": "S",
+      "directionId": "0",
+      "stopIds": [
+        "D1",
+        "E1"
+      ],
+      "arrivals": [
+        0,
+        180
+      ],
+      "departures": [
+        0,
+        180
+      ]
+    }
+  ],
+  "transfers": [
+    {
+      "fromStopId": "C1",
+      "toStopId": "D1",
+      "minimumSeconds": 100
+    }
+  ]
+}

@@ -154,8 +154,8 @@ export default function JourneySearchStatus({
             </h3>
 
             <p className="mt-2 max-w-lg break-words text-sm leading-relaxed text-red-800">
-              {message?.trim() === "Route planning is not connected yet."
-                ? t("journeyStatus.notConnected")
+              {message === "Accessibility filtering is unavailable for scheduled journeys."
+                ? t("routePreferences.backendNotice")
                 : chinese
                   ? t("journeyStatus.errorDescription")
                   : message || t("journeyStatus.errorDescription")}

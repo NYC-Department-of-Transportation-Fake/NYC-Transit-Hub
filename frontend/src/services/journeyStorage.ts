@@ -9,7 +9,7 @@ const STORAGE_KEY = "nyc-transit-hub:journey-draft";
 
 // Default route preferences
 export const DEFAULT_JOURNEY_PREFERENCES: JourneyPreferences = {
-  optimization: "fastest",
+  optimization: "fewestTransfers",
   accessibleOnly: false,
 };
 

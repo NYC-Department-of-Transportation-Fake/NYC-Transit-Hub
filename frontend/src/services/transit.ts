@@ -6,7 +6,7 @@ import type {
   TransitRoute,
 } from "../types/transit";
 
-import { get } from "./apiClient";
+import { get } from "./apiClient.ts";
 
 // Fetch subway stations
 export function fetchStations(
@@ -25,6 +25,11 @@ export function fetchStations(
   }
 
   return get(`/stations?${params}`, signal);
+}
+
+export function fetchNearbyStations(lat: number, lon: number) {
+  const params = new URLSearchParams({ lat: String(lat), lon: String(lon) });
+  return get<ListResponse<Station & { distanceMeters: number }>>(`/stations/nearby?${params}`);
 }
 
 // Fetch subway routes
